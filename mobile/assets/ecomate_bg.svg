@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="831" height="1400" viewBox="97 65 831 1400">
+  <defs>
+    <linearGradient id="darkG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1fa055"/>
+      <stop offset="1" stop-color="#0f9448"/>
+    </linearGradient>
+    <linearGradient id="lightG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8bcf80"/>
+      <stop offset="1" stop-color="#6fc476"/>
+    </linearGradient>
+    <clipPath id="card">
+      <rect x="97" y="65" width="831" height="1400" rx="92"/>
+    </clipPath>
+  </defs>
+
+  <!-- card only: no outer background, no shadow -->
+  <rect x="97" y="65" width="831" height="1400" rx="92" fill="#fbfdfb"/>
+
+  <g clip-path="url(#card)">
+    <!-- top-left waves -->
+    <path d="M97 65 H395 C375 125 320 150 262 170 C205 192 182 225 170 280 C160 320 125 345 97 355 Z" fill="url(#lightG)"/>
+    <path d="M97 65 H382 C345 120 295 138 240 158 C190 178 180 210 170 245 C158 285 130 305 97 315 Z" fill="url(#darkG)"/>
+
+    <!-- bottom-right waves -->
+    <path d="M928 1465 H585 C640 1415 720 1395 790 1380 C850 1365 895 1320 928 1240 Z" fill="url(#lightG)"/>
+    <path d="M928 1465 H690 C740 1425 790 1400 825 1360 C870 1315 895 1285 928 1258 Z" fill="url(#darkG)"/>
+    <path d="M928 1235 C880 1250 850 1290 825 1335 C815 1352 805 1362 795 1372" fill="none" stroke="#6fc476" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- top-right pale leaves -->
+    <g fill="#d3ecd9">
+      <path d="M752 120 C820 108 880 135 905 215 C830 225 770 185 752 120 Z"/>
+      <path d="M883 112 C915 130 922 165 910 188 C888 178 878 140 883 112 Z" opacity="0.9"/>
+      <path d="M826 232 C850 215 890 215 908 235 C890 258 850 262 826 232 Z"/>
+      <path d="M840 150 L903 213" stroke="#fbfdfb" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <!-- bottom-left pale leaves -->
+    <g fill="#c3e5cf">
+      <path d="M170 1277 C190 1320 180 1385 130 1410 C110 1365 125 1305 170 1277 Z"/>
+      <path d="M248 1348 C245 1395 205 1430 150 1425 C155 1385 195 1350 248 1348 Z"/>
+      <path d="M150 1432 C175 1418 205 1420 220 1432 C200 1448 170 1448 150 1432 Z"/>
+      <path d="M126 1420 L168 1330" stroke="#fbfdfb" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
