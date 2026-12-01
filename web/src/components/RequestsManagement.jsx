@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
 
+// Admin view for reviewing citizen special waste truck requests
 const RequestsManagement = () => {
   const { t } = useTranslation();
   const [requests, setRequests] = useState([]);
@@ -10,13 +11,13 @@ const RequestsManagement = () => {
   const [filterStatus, setFilterStatus] = useState('All'); // All | Pending | Approved | Rejected
   const [alertBanner, setAlertBanner] = useState(null);
 
-  // Review Modal state
+  // Review modal state
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [adminDecision, setAdminDecision] = useState('Approved'); // Approved | Rejected
   const [customMessage, setCustomMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch requests from Supabase
+  // Fetch requests from Supabase with localStorage fallback
   const fetchRequests = async () => {
     setLoading(true);
     try {
@@ -27,7 +28,7 @@ const RequestsManagement = () => {
 
       if (error) {
         console.warn('Fetch requests note:', error.message);
-        // Fallback to localStorage if any
+        // Fallback to localStorage if query fails
         try {
           const saved = localStorage.getItem('ecomate_requests');
           if (saved) setRequests(JSON.parse(saved));
@@ -45,6 +46,7 @@ const RequestsManagement = () => {
     }
   };
 
+  // Initial load and realtime subscription on requests table
   useEffect(() => {
     fetchRequests();
 
@@ -66,7 +68,7 @@ const RequestsManagement = () => {
     };
   }, []);
 
-  // Filtered requests
+  // Filter requests by status tab and search query
   const filteredRequests = useMemo(() => {
     return requests.filter(req => {
       if (filterStatus !== 'All' && req.status?.toLowerCase() !== filterStatus.toLowerCase()) {
@@ -84,7 +86,7 @@ const RequestsManagement = () => {
     });
   }, [requests, filterStatus, searchQuery]);
 
-  // Stats
+  // Summary counts for stat cards
   const stats = useMemo(() => {
     const total = requests.length;
     const pending = requests.filter(r => (r.status || 'Pending').toLowerCase() === 'pending').length;
@@ -93,7 +95,7 @@ const RequestsManagement = () => {
     return { total, pending, approved, rejected };
   }, [requests]);
 
-  // Open Review Modal
+  // Open review modal and prefill response message
   const openReviewModal = (req) => {
     setSelectedRequest(req);
     const initialStatus = req.status === 'Rejected' ? 'Rejected' : 'Approved';
@@ -106,7 +108,7 @@ const RequestsManagement = () => {
     );
   };
 
-  // Submit Admin Review Decision
+  // Submit admin approval/rejection and notify citizen
   const handleDecisionSubmit = async (e) => {
     e.preventDefault();
     if (!selectedRequest) return;
@@ -119,7 +121,7 @@ const RequestsManagement = () => {
         admin_action_date: new Date().toISOString()
       };
 
-      // 1. Update in Supabase
+      // Update request status and feedback in Supabase
       const { error } = await supabase
         .from('requests')
         .update(updateData)
@@ -129,10 +131,10 @@ const RequestsManagement = () => {
         console.warn('Update request error:', error.message);
       }
 
-      // 2. Optimistic local update
+      // Optimistic local state update
       setRequests(prev => prev.map(r => r.id === selectedRequest.id ? { ...r, ...updateData } : r));
 
-      // 3. Send Notification to citizen
+      // Insert push notification record for the citizen
       await supabase.from('notifications').insert([{
         title: `Truck Request ${adminDecision}: ${selectedRequest.title}`,
         message: customMessage.trim() || `Your waste truck request for ${selectedRequest.request_date} was ${adminDecision.toLowerCase()}.`,
@@ -158,10 +160,11 @@ const RequestsManagement = () => {
     }
   };
 
+  // Badge style helper for request status
   const getStatusBadge = (status) => {
     const s = (status || 'Pending').toLowerCase();
     if (s === 'approved') {
-      return { bg: '#d1fae5', color: '#065f46', label: 'Approved' };
+      return { bg: '#dcfce7', color: '#15803d', label: 'Approved' };
     }
     if (s === 'rejected') {
       return { bg: '#fee2e2', color: '#991b1b', label: 'Rejected' };
@@ -173,128 +176,351 @@ const RequestsManagement = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      
-      {/* Alert Banner */}
+    // Root requests container with Poppins primary font and pairing font families
+    <div
+      className="ecomate-req-wrap"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.35rem',
+        fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif",
+        color: '#0f172a'
+      }}
+    >
+      {/* Theme styles matching Admin Dashboard hero gradient, lime badges, green cards, and dark sync card */}
+      <style>{`
+        .ecomate-req-wrap,
+        .ecomate-req-wrap button,
+        .ecomate-req-wrap input,
+        .ecomate-req-wrap select,
+        .ecomate-req-wrap textarea,
+        .ecomate-req-wrap span,
+        .ecomate-req-wrap p,
+        .ecomate-req-wrap label {
+          font-family: 'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif;
+        }
+        .ecomate-req-heading {
+          font-family: 'Plus Jakarta Sans', 'Poppins', 'Inter', sans-serif;
+        }
+        .ecomate-req-mono {
+          font-family: 'JetBrains Mono', 'Poppins', 'Inter', monospace;
+          font-variant-numeric: tabular-nums;
+        }
+        .ecomate-req-hero {
+          background: linear-gradient(125deg, #061309 0%, #0b2411 45%, #12481a 82%, #196b20 100%);
+          border-radius: 22px;
+          padding: 1.65rem 1.85rem;
+          color: #ffffff;
+          box-shadow: 0 12px 28px rgba(6, 19, 9, 0.14);
+        }
+        .ecomate-req-lime-btn {
+          background: #9ef01a;
+          color: #07190a;
+          border: none;
+          border-radius: 10px;
+          padding: 0.54rem 0.95rem;
+          font-weight: 700;
+          font-size: 0.83rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-req-lime-btn:hover {
+          background: #8ce00d;
+          transform: translateY(-1px);
+        }
+        .ecomate-req-dark-pill-btn {
+          background: rgba(255, 255, 255, 0.08);
+          color: #f8fafc;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          border-radius: 10px;
+          padding: 0.54rem 0.95rem;
+          font-weight: 600;
+          font-size: 0.83rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-req-dark-pill-btn:hover {
+          background: rgba(255, 255, 255, 0.15);
+        }
+        .ecomate-req-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 18px;
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        }
+        .ecomate-req-stat-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 16px;
+          padding: 1.2rem 1.3rem;
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+          transition: all 0.18s ease;
+        }
+        .ecomate-req-stat-card:hover {
+          border-color: #bbf7d0;
+          transform: translateY(-1px);
+        }
+        .ecomate-req-green-btn {
+          background: #0d8a2a;
+          color: #ffffff;
+          border: none;
+          border-radius: 10px;
+          padding: 0.52rem 0.95rem;
+          font-weight: 700;
+          font-size: 0.82rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-req-green-btn:hover {
+          background: #097021;
+          transform: translateY(-1px);
+        }
+        .ecomate-req-outline-btn {
+          background: #ffffff;
+          color: #0f172a;
+          border: 1px solid #cbd5e1;
+          border-radius: 10px;
+          padding: 0.46rem 0.85rem;
+          font-weight: 600;
+          font-size: 0.82rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-req-outline-btn:hover {
+          background: #f0fdf4;
+          border-color: #16a34a;
+          color: #15803d;
+        }
+        .ecomate-req-sync-box {
+          background: #070b08;
+          color: #ffffff;
+          border-radius: 18px;
+          padding: 1.15rem 1.35rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 0.75rem;
+        }
+      `}</style>
+
+      {/* Alert feedback banner */}
       {alertBanner && (
         <div style={{
-          padding: '0.85rem 1.25rem',
+          padding: '0.8rem 1.15rem',
           borderRadius: '12px',
-          backgroundColor: alertBanner.type === 'success' ? '#d1fae5' : '#fee2e2',
-          color: alertBanner.type === 'success' ? '#065f46' : '#991b1b',
-          border: `1px solid ${alertBanner.type === 'success' ? '#a7f3d0' : '#fecaca'}`,
+          backgroundColor: alertBanner.type === 'success' ? '#f0fdf4' : '#fef2f2',
+          color: alertBanner.type === 'success' ? '#15803d' : '#991b1b',
+          border: `1px solid ${alertBanner.type === 'success' ? '#86efac' : '#fecaca'}`,
           fontWeight: 600,
+          fontSize: '0.85rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center'
         }}>
           <span>{alertBanner.text}</span>
-          <button 
-            onClick={() => setAlertBanner(null)} 
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, color: 'inherit' }}
+          <button
+            type="button"
+            onClick={() => setAlertBanner(null)}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, color: 'inherit', fontSize: '1rem' }}
           >
             ✕
           </button>
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="card glass" style={{
-        padding: '1.5rem',
-        background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(209,250,229,0.45) 100%)',
-        border: '1px solid rgba(16,185,129,0.2)'
-      }}>
+      {/* Dark forest-green hero header matching Admin Dashboard */}
+      <div className="ecomate-req-hero">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <span style={{ fontSize: '1.4rem' }}>🚛</span>
-              <h2 style={{ margin: 0, fontSize: '1.6rem', color: '#0f172a' }}>
-                Citizen Waste Truck Requests
-              </h2>
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              padding: '0.28rem 0.78rem',
+              borderRadius: '999px',
+              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(158, 240, 26, 0.35)',
+              color: '#a3e635',
+              fontSize: '0.76rem',
+              fontWeight: 600,
+              marginBottom: '0.65rem'
+            }}>
+              <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#9ef01a', display: 'inline-block' }} />
+              <span>Gampaha Municipal Council • Dispatch Requests</span>
             </div>
-            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+
+            <h2 className="ecomate-req-heading" style={{ margin: 0, fontSize: '1.7rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em' }}>
+              Citizen Waste Truck Requests
+            </h2>
+            <p style={{ margin: '5px 0 0', color: 'rgba(226, 232, 240, 0.82)', fontSize: '0.88rem' }}>
               Review, approve, or reject special waste collection truck requests submitted by citizens for events & cleanups
             </p>
           </div>
 
-          <button 
-            className="btn btn-outline" 
-            onClick={fetchRequests} 
+          <button
+            type="button"
+            className="ecomate-req-dark-pill-btn"
+            onClick={fetchRequests}
             disabled={loading}
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <span>🔄</span> Refresh Requests
+            <span style={{ display: 'inline-block', transform: loading ? 'rotate(360deg)' : 'none', transition: 'transform 0.5s ease' }}>🔄</span>
+            <span>{loading ? 'Refreshing...' : 'Refresh Requests'}</span>
           </button>
         </div>
       </div>
 
-      {/* Statistics Cards */}
+      {/* KPI statistics cards row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-        <div className="card glass" style={{ padding: '1.25rem', borderLeft: '4px solid #10b981' }}>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Requests</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#0f172a', marginTop: '4px' }}>{stats.total}</div>
+        <div className="ecomate-req-stat-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontFamily: "'Inter', 'Poppins', sans-serif", fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>Total Requests</span>
+            <span style={{ width: 28, height: 28, borderRadius: '8px', backgroundColor: '#dcfce7', color: '#0d8a2a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem' }}>🚛</span>
+          </div>
+          <div className="ecomate-req-mono" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#0f172a', marginTop: '0.45rem' }}>{stats.total}</div>
         </div>
-        <div className="card glass" style={{ padding: '1.25rem', borderLeft: '4px solid #f59e0b' }}>
-          <div style={{ fontSize: '0.85rem', color: '#b45309', fontWeight: 600 }}>Pending Approval</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#b45309', marginTop: '4px' }}>{stats.pending}</div>
+
+        <div className="ecomate-req-stat-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontFamily: "'Inter', 'Poppins', sans-serif", fontSize: '0.82rem', color: '#b45309', fontWeight: 600 }}>Pending Approval</span>
+            <span style={{ width: 28, height: 28, borderRadius: '8px', backgroundColor: '#fef3c7', color: '#d97706', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem' }}>⏳</span>
+          </div>
+          <div className="ecomate-req-mono" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#b45309', marginTop: '0.45rem' }}>{stats.pending}</div>
         </div>
-        <div className="card glass" style={{ padding: '1.25rem', borderLeft: '4px solid #10b981' }}>
-          <div style={{ fontSize: '0.85rem', color: '#047857', fontWeight: 600 }}>Approved</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#047857', marginTop: '4px' }}>{stats.approved}</div>
+
+        <div className="ecomate-req-stat-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontFamily: "'Inter', 'Poppins', sans-serif", fontSize: '0.82rem', color: '#15803d', fontWeight: 600 }}>Approved</span>
+            <span style={{ width: 28, height: 28, borderRadius: '8px', backgroundColor: '#dcfce7', color: '#15803d', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem' }}>✓</span>
+          </div>
+          <div className="ecomate-req-mono" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#15803d', marginTop: '0.45rem' }}>{stats.approved}</div>
         </div>
-        <div className="card glass" style={{ padding: '1.25rem', borderLeft: '4px solid #ef4444' }}>
-          <div style={{ fontSize: '0.85rem', color: '#b91c1c', fontWeight: 600 }}>Rejected</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#b91c1c', marginTop: '4px' }}>{stats.rejected}</div>
+
+        <div className="ecomate-req-stat-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontFamily: "'Inter', 'Poppins', sans-serif", fontSize: '0.82rem', color: '#b91c1c', fontWeight: 600 }}>Rejected</span>
+            <span style={{ width: 28, height: 28, borderRadius: '8px', backgroundColor: '#fee2e2', color: '#dc2626', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem' }}>✕</span>
+          </div>
+          <div className="ecomate-req-mono" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#b91c1c', marginTop: '0.45rem' }}>{stats.rejected}</div>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="card glass" style={{ padding: '1rem 1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          {['All', 'Pending', 'Approved', 'Rejected'].map(st => (
-            <button
-              key={st}
-              onClick={() => setFilterStatus(st)}
-              className={filterStatus === st ? 'btn btn-primary' : 'btn btn-outline'}
-              style={{ padding: '0.45rem 0.9rem', fontSize: '0.85rem', borderRadius: '20px' }}
-            >
-              {st === 'All' ? 'All Requests' : st}
-              {st === 'Pending' && stats.pending > 0 && (
-                <span style={{ marginLeft: '6px', background: '#f59e0b', color: 'white', padding: '1px 6px', borderRadius: '10px', fontSize: '0.75rem' }}>
-                  {stats.pending}
-                </span>
-              )}
-            </button>
-          ))}
+      {/* Filter pills and search bar card */}
+      <div className="ecomate-req-card" style={{ padding: '1rem 1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          {['All', 'Pending', 'Approved', 'Rejected'].map(st => {
+            const isActive = filterStatus === st;
+            return (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setFilterStatus(st)}
+                style={{
+                  padding: '0.44rem 0.95rem',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  borderRadius: '999px',
+                  cursor: 'pointer',
+                  border: isActive ? '1px solid #0d8a2a' : '1px solid #cbd5e1',
+                  backgroundColor: isActive ? '#0d8a2a' : '#ffffff',
+                  color: isActive ? '#ffffff' : '#334155',
+                  transition: 'all 0.16s ease'
+                }}
+              >
+                {st === 'All' ? 'All Requests' : st}
+                {st === 'Pending' && stats.pending > 0 && (
+                  <span
+                    className="ecomate-req-mono"
+                    style={{
+                      marginLeft: '6px',
+                      background: isActive ? '#9ef01a' : '#f59e0b',
+                      color: isActive ? '#07190a' : '#ffffff',
+                      padding: '1px 6px',
+                      borderRadius: '10px',
+                      fontSize: '0.72rem',
+                      fontWeight: 700
+                    }}
+                  >
+                    {stats.pending}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         <div style={{ position: 'relative', minWidth: '260px' }}>
           <input
             type="text"
-            className="input-field"
             placeholder="Search title, citizen, address..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ paddingLeft: '2rem', margin: 0, fontSize: '0.85rem' }}
+            style={{
+              width: '100%',
+              boxSizing: 'border-box',
+              height: '38px',
+              paddingLeft: '2.1rem',
+              paddingRight: '0.85rem',
+              borderRadius: '10px',
+              border: '1px solid #cbd5e1',
+              backgroundColor: '#ffffff',
+              color: '#0f172a',
+              fontSize: '0.83rem',
+              outline: 'none'
+            }}
           />
-          <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', opacity: 0.5 }}>🔍</span>
+          <span style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', opacity: 0.55, fontSize: '0.85rem' }}>🔍</span>
         </div>
       </div>
 
-      {/* Requests List */}
-      <div className="card glass" style={{ padding: '1.25rem' }}>
+      {/* Requests list card */}
+      <div className="ecomate-req-card" style={{ padding: '1.35rem' }}>
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
-            <div style={{ fontSize: '2rem', marginBottom: '8px' }}>⏳</div>
+          <div style={{ textAlign: 'center', padding: '3rem', color: '#64748b' }}>
+            <div style={{ fontSize: '1.8rem', marginBottom: '8px' }}>⏳</div>
             Loading citizen requests...
           </div>
         ) : filteredRequests.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '3.5rem 1rem', color: 'var(--text-muted)' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📭</div>
-            <h3 style={{ margin: '0 0 6px', color: '#0f172a' }}>No Truck Requests Found</h3>
-            <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              {searchQuery || filterStatus !== 'All' 
-                ? 'Try adjusting your search or status filter' 
+          <div style={{
+            textAlign: 'center',
+            padding: '3.25rem 1.25rem',
+            borderRadius: '16px',
+            border: '1px dashed #cbd5e1',
+            backgroundColor: '#f8fafc',
+            color: '#64748b'
+          }}>
+            <div style={{
+              width: 48,
+              height: 48,
+              margin: '0 auto 0.8rem',
+              borderRadius: '14px',
+              backgroundColor: '#dcfce7',
+              color: '#0d8a2a',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '1.4rem'
+            }}>
+              📭
+            </div>
+            <h3 className="ecomate-req-heading" style={{ margin: '0 0 6px', color: '#0f172a', fontSize: '1.05rem', fontWeight: 700 }}>
+              No Truck Requests Found
+            </h3>
+            <p style={{ margin: 0, fontSize: '0.85rem' }}>
+              {searchQuery || filterStatus !== 'All'
+                ? 'Try adjusting your search or status filter'
                 : 'Citizen requests submitted via the mobile app will appear here in real time'}
             </p>
           </div>
@@ -303,94 +529,96 @@ const RequestsManagement = () => {
             {filteredRequests.map(req => {
               const badge = getStatusBadge(req.status);
               return (
-                <div 
-                  key={req.id} 
+                <div
+                  key={req.id}
                   style={{
-                    backgroundColor: 'white',
+                    backgroundColor: '#ffffff',
                     borderRadius: '14px',
                     padding: '1.25rem',
                     border: '1px solid #e2e8f0',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '0.85rem'
                   }}
                 >
-                  {/* Top Bar: Title, Date, Status */}
+                  {/* Request header, date, status badge, and review button */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '1.2rem' }}>🚛</span>
-                        <h4 style={{ margin: 0, fontSize: '1.15rem', color: '#0f172a', fontWeight: 700 }}>
+                        <span style={{ fontSize: '1.15rem' }}>🚛</span>
+                        <h4 className="ecomate-req-heading" style={{ margin: 0, fontSize: '1.1rem', color: '#0f172a', fontWeight: 700 }}>
                           {req.title}
                         </h4>
                       </div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                      <div className="ecomate-req-mono" style={{ fontSize: '0.8rem', color: '#475569', marginTop: '5px' }}>
                         📅 Requested Date: <strong>{req.request_date}</strong> • Type: <strong>{req.waste_type || 'General Waste'}</strong>
                       </div>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{
-                        padding: '0.3rem 0.75rem',
-                        borderRadius: '20px',
+                        padding: '0.28rem 0.75rem',
+                        borderRadius: '999px',
                         backgroundColor: badge.bg,
                         color: badge.color,
-                        fontSize: '0.8rem',
+                        fontSize: '0.76rem',
                         fontWeight: 700
                       }}>
                         {badge.label}
                       </span>
 
                       <button
-                        className="btn btn-primary"
+                        type="button"
+                        className="ecomate-req-green-btn"
                         onClick={() => openReviewModal(req)}
-                        style={{ padding: '0.4rem 0.85rem', fontSize: '0.825rem' }}
                       >
-                        ✍️ Review & Respond
+                        <span>✍️</span>
+                        <span>Review & Respond</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Citizen Contact & Address Row */}
+                  {/* Citizen contact and location details */}
                   <div style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                     gap: '0.75rem',
                     backgroundColor: '#f8fafc',
+                    border: '1px solid #f1f5f9',
                     padding: '0.85rem 1rem',
-                    borderRadius: '10px',
-                    fontSize: '0.85rem'
+                    borderRadius: '12px',
+                    fontSize: '0.84rem'
                   }}>
                     <div>
-                      <span style={{ color: 'var(--text-muted)' }}>Citizen: </span>
+                      <span style={{ color: '#64748b' }}>Citizen: </span>
                       <strong>{req.citizen_name || 'Citizen'}</strong>
                     </div>
                     <div>
-                      <span style={{ color: 'var(--text-muted)' }}>Phone: </span>
-                      <strong style={{ color: '#0d9488' }}>{req.contact_number}</strong>
+                      <span style={{ color: '#64748b' }}>Phone: </span>
+                      <strong className="ecomate-req-mono" style={{ color: '#0d8a2a' }}>{req.contact_number}</strong>
                     </div>
                     <div style={{ gridColumn: 'span 2' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Address: </span>
+                      <span style={{ color: '#64748b' }}>Address: </span>
                       <strong>{req.address}</strong>
                     </div>
                   </div>
 
-                  {/* Description */}
+                  {/* Request notes */}
                   {req.description && (
-                    <p style={{ margin: 0, fontSize: '0.9rem', color: '#334155', lineHeight: 1.4 }}>
+                    <p style={{ margin: 0, fontSize: '0.88rem', color: '#334155', lineHeight: 1.45 }}>
                       {req.description}
                     </p>
                   )}
 
-                  {/* Admin feedback if present */}
+                  {/* Admin response note if already reviewed */}
                   {req.admin_message && (
                     <div style={{
                       backgroundColor: req.status === 'Approved' ? '#f0fdf4' : '#fef2f2',
-                      borderLeft: `3px solid ${req.status === 'Approved' ? '#10b981' : '#ef4444'}`,
-                      padding: '0.65rem 0.85rem',
-                      borderRadius: '6px',
-                      fontSize: '0.85rem',
+                      borderLeft: `3px solid ${req.status === 'Approved' ? '#0d8a2a' : '#ef4444'}`,
+                      padding: '0.7rem 0.9rem',
+                      borderRadius: '8px',
+                      fontSize: '0.84rem',
                       color: '#1e293b'
                     }}>
                       <strong>Council Action ({req.status}):</strong> {req.admin_message}
@@ -403,50 +631,79 @@ const RequestsManagement = () => {
         )}
       </div>
 
-      {/* Review Modal */}
+      {/* Dark Supabase live sync footer card matching dashboard bottom card */}
+      <div className="ecomate-req-sync-box">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <span style={{
+            width: 24,
+            height: 24,
+            borderRadius: '7px',
+            backgroundColor: '#22c55e',
+            color: '#07190a',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: 800,
+            fontSize: '0.85rem'
+          }}>
+            ✓
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#ffffff' }}>
+              Supabase Database Synced
+            </div>
+            <div style={{ fontSize: '0.78rem', color: 'rgba(203, 213, 225, 0.8)' }}>
+              Citizen truck requests and approval notifications synchronize in real time with Supabase.
+            </div>
+          </div>
+        </div>
+        <div className="ecomate-req-mono" style={{ fontSize: '0.78rem', color: '#a3e635' }}>
+          Total: {stats.total} • Pending: {stats.pending}
+        </div>
+      </div>
+
+      {/* Review and decision modal */}
       {selectedRequest && (
         <div style={{
           position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.5)',
+          inset: 0,
+          backgroundColor: 'rgba(7, 25, 10, 0.52)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           zIndex: 1000,
           padding: '1rem'
         }}>
-          <div className="card glass" style={{
+          <div className="ecomate-req-card" style={{
             maxWidth: '560px',
             width: '100%',
-            backgroundColor: 'white',
-            borderRadius: '16px',
+            backgroundColor: '#ffffff',
+            borderRadius: '18px',
             padding: '1.75rem',
             maxHeight: '90vh',
             overflowY: 'auto'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#0f172a' }}>
+              <h3 className="ecomate-req-heading" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>
                 Review Waste Truck Request
               </h3>
-              <button 
+              <button
+                type="button"
                 onClick={() => setSelectedRequest(null)}
-                style={{ background: 'none', border: 'none', fontSize: '1.2rem', cursor: 'pointer', color: 'var(--text-muted)' }}
+                style={{ background: 'none', border: 'none', fontSize: '1.2rem', cursor: 'pointer', color: '#64748b' }}
               >
                 ✕
               </button>
             </div>
 
-            <div style={{ backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '10px', marginBottom: '1.25rem', fontSize: '0.9rem' }}>
+            <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', padding: '1rem', borderRadius: '12px', marginBottom: '1.25rem', fontSize: '0.88rem' }}>
               <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '4px', color: '#0f172a' }}>
                 {selectedRequest.title}
               </div>
-              <div style={{ color: 'var(--text-muted)' }}>
+              <div style={{ color: '#475569' }}>
                 Target Date: <strong>{selectedRequest.request_date}</strong> • Citizen: <strong>{selectedRequest.citizen_name}</strong> ({selectedRequest.contact_number})
               </div>
-              <div style={{ color: 'var(--text-muted)', marginTop: '4px' }}>
+              <div style={{ color: '#475569', marginTop: '4px' }}>
                 Address: <strong>{selectedRequest.address}</strong>
               </div>
               {selectedRequest.description && (
@@ -457,9 +714,9 @@ const RequestsManagement = () => {
             </div>
 
             <form onSubmit={handleDecisionSubmit}>
-              {/* Decision Toggle */}
+              {/* Approve vs Reject selector */}
               <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#0f172a' }}>
                   Admin Decision:
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
@@ -473,13 +730,13 @@ const RequestsManagement = () => {
                     }}
                     style={{
                       padding: '0.75rem',
-                      borderRadius: '10px',
-                      border: adminDecision === 'Approved' ? '2px solid #10b981' : '1px solid #e2e8f0',
-                      backgroundColor: adminDecision === 'Approved' ? '#ecfdf5' : 'white',
-                      color: adminDecision === 'Approved' ? '#065f46' : 'var(--text-muted)',
+                      borderRadius: '12px',
+                      border: adminDecision === 'Approved' ? '2px solid #0d8a2a' : '1px solid #cbd5e1',
+                      backgroundColor: adminDecision === 'Approved' ? '#f0fdf4' : '#ffffff',
+                      color: adminDecision === 'Approved' ? '#15803d' : '#475569',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      fontSize: '0.95rem'
+                      fontSize: '0.9rem'
                     }}
                   >
                     ✅ Approve Request
@@ -494,13 +751,13 @@ const RequestsManagement = () => {
                     }}
                     style={{
                       padding: '0.75rem',
-                      borderRadius: '10px',
-                      border: adminDecision === 'Rejected' ? '2px solid #ef4444' : '1px solid #e2e8f0',
-                      backgroundColor: adminDecision === 'Rejected' ? '#fef2f2' : 'white',
-                      color: adminDecision === 'Rejected' ? '#991b1b' : 'var(--text-muted)',
+                      borderRadius: '12px',
+                      border: adminDecision === 'Rejected' ? '2px solid #dc2626' : '1px solid #cbd5e1',
+                      backgroundColor: adminDecision === 'Rejected' ? '#fef2f2' : '#ffffff',
+                      color: adminDecision === 'Rejected' ? '#991b1b' : '#475569',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      fontSize: '0.95rem'
+                      fontSize: '0.9rem'
                     }}
                   >
                     ❌ Reject Request
@@ -508,27 +765,36 @@ const RequestsManagement = () => {
                 </div>
               </div>
 
-              {/* Custom Message to Citizen */}
+              {/* Citizen notification message input */}
               <div style={{ marginBottom: '1.5rem' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#0f172a' }}>
                   Custom Message to Citizen (sent in push notification):
                 </label>
                 <textarea
-                  className="input-field"
                   rows={4}
                   value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
                   placeholder="Enter details, instructions, truck assignment, or reason for rejection..."
                   required
-                  style={{ width: '100%', resize: 'vertical', fontSize: '0.9rem' }}
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    padding: '0.75rem 0.9rem',
+                    borderRadius: '12px',
+                    border: '1px solid #cbd5e1',
+                    resize: 'vertical',
+                    fontSize: '0.88rem',
+                    color: '#0f172a',
+                    outline: 'none'
+                  }}
                 />
               </div>
 
-              {/* Action Buttons */}
+              {/* Modal cancel and submit actions */}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
                 <button
                   type="button"
-                  className="btn btn-outline"
+                  className="ecomate-req-outline-btn"
                   onClick={() => setSelectedRequest(null)}
                   disabled={isSubmitting}
                 >
@@ -536,11 +802,16 @@ const RequestsManagement = () => {
                 </button>
                 <button
                   type="submit"
-                  className="btn btn-primary"
                   disabled={isSubmitting}
                   style={{
-                    backgroundColor: adminDecision === 'Approved' ? '#10b981' : '#ef4444',
-                    borderColor: adminDecision === 'Approved' ? '#10b981' : '#ef4444'
+                    padding: '0.56rem 1.05rem',
+                    borderRadius: '10px',
+                    border: 'none',
+                    fontWeight: 700,
+                    fontSize: '0.84rem',
+                    color: '#ffffff',
+                    cursor: 'pointer',
+                    backgroundColor: adminDecision === 'Approved' ? '#0d8a2a' : '#dc2626'
                   }}
                 >
                   {isSubmitting ? 'Saving Decision...' : `Confirm & Send ${adminDecision}`}
