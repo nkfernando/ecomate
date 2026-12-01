@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
+import cleanupIllustration from '../assets/Dimage.png';
+
+// Community cleanup illustration imported from src/assets
+const CLEANUP_ILLUSTRATION_SRC = cleanupIllustration;
 
 // Main dashboard component for Admin and Supervisor views
 const Dashboard = ({ role }) => {
@@ -331,6 +335,7 @@ const Dashboard = ({ role }) => {
           {/* Primary hero action buttons */}
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <button
+              type="button"
               className="ecomate-hero-btn-primary"
               onClick={() => navigate('/schedules')}
             >
@@ -338,6 +343,7 @@ const Dashboard = ({ role }) => {
               <span>{t('schedules')}</span>
             </button>
             <button
+              type="button"
               className="ecomate-hero-btn-dark"
               onClick={() => navigate('/news')}
             >
@@ -345,6 +351,7 @@ const Dashboard = ({ role }) => {
               <span>{t('news_management')}</span>
             </button>
             <button
+              type="button"
               className="ecomate-hero-btn-dark"
               onClick={() => navigate('/routes')}
             >
@@ -624,14 +631,14 @@ const Dashboard = ({ role }) => {
         )}
       </div>
 
-      {/* Bottom section: Collection schedule overview + Quick actions & Supabase sync status */}
+      {/* Bottom section: Collection schedule overview + Quick actions & cleanup illustration */}
       <div className="ecomate-bottom-grid" style={{
         display: 'grid',
         gridTemplateColumns: 'minmax(320px, 1.45fr) minmax(280px, 1fr)',
         gap: '1.25rem',
         alignItems: 'start'
       }}>
-        
+
         {/* Collection schedule overview card */}
         <div className="ecomate-stat-card" style={{ padding: '1.5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', gap: '1rem', flexWrap: 'wrap' }}>
@@ -658,6 +665,7 @@ const Dashboard = ({ role }) => {
               </div>
             </div>
             <button
+              type="button"
               onClick={() => navigate('/schedules')}
               style={{
                 backgroundColor: '#008a0e',
@@ -703,6 +711,7 @@ const Dashboard = ({ role }) => {
                 Mock data has been removed. You can now add real collection dates and trips into the calendar.
               </p>
               <button
+                type="button"
                 onClick={() => navigate('/schedules')}
                 style={{
                   backgroundColor: '#008a0e',
@@ -752,9 +761,9 @@ const Dashboard = ({ role }) => {
           )}
         </div>
 
-        {/* Right column: Quick actions and Supabase sync status */}
+        {/* Right column: Quick navigation shortcuts and right-bottom community cleanup illustration */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          
+
           {/* Quick navigation shortcuts */}
           <div className="ecomate-stat-card" style={{ padding: '1.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.1rem' }}>
@@ -776,7 +785,7 @@ const Dashboard = ({ role }) => {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-              <button className="ecomate-quick-row" onClick={() => navigate('/requests')}>
+              <button type="button" className="ecomate-quick-row" onClick={() => navigate('/requests')}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <span style={{ color: '#111827', display: 'flex' }}>{Icons.truck(17)}</span>
                   <span>Review Citizen Truck Requests {pendingRequestCount > 0 && `(${pendingRequestCount} new)`}</span>
@@ -784,63 +793,71 @@ const Dashboard = ({ role }) => {
                 <span style={{ color: '#9ca3af' }}>›</span>
               </button>
 
-              <button className="ecomate-quick-row" onClick={() => navigate('/reports')}>
+              <button type="button" className="ecomate-quick-row" onClick={() => navigate('/reports')}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <span style={{ color: '#b45309', display: 'flex' }}>{Icons.alert(17)}</span>
-                  <span>Investigate Waste Reports {pendingReportCount > 0 && `(${pendingReportCount} new)`}</span>
+                  <span>Investigate Waste Reports {pendingReportCount > 0 && `(${pendingReportCount} pending)`}</span>
                 </span>
                 <span style={{ color: '#9ca3af' }}>›</span>
               </button>
 
-              <button className="ecomate-quick-row" onClick={() => navigate('/schedules')}>
+              <button type="button" className="ecomate-quick-row" onClick={() => navigate('/news')}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ color: '#111827', display: 'flex' }}>{Icons.calendar(17)}</span>
-                  <span>Manage Calendar Schedules</span>
+                  <span style={{ color: '#15803d', display: 'flex' }}>{Icons.megaphone(17)}</span>
+                  <span>Publish Municipal Notice</span>
                 </span>
                 <span style={{ color: '#9ca3af' }}>›</span>
               </button>
-
-              <button className="ecomate-quick-row" onClick={() => navigate('/routes')}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ color: '#15803d', display: 'flex' }}>{Icons.map(17)}</span>
-                  <span>View Live OpenStreetMap Routes</span>
-                </span>
-                <span style={{ color: '#9ca3af' }}>›</span>
-              </button>
-
-              {role === 'Admin' && (
-                <button className="ecomate-quick-row" onClick={() => navigate('/users')}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ color: '#111827', display: 'flex' }}>{Icons.users(17)}</span>
-                    <span>Manage Council Staff & Citizens</span>
-                  </span>
-                  <span style={{ color: '#9ca3af' }}>›</span>
-                </button>
-              )}
             </div>
           </div>
 
-          {/* Dark Supabase database status card */}
-          <div style={{
-            padding: '1.35rem 1.5rem',
-            borderRadius: '16px',
-            backgroundColor: '#0e130f',
-            color: '#ffffff',
-            border: '1px solid #1f2922'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 700, fontSize: '0.95rem', color: '#ffffff' }}>
-              {Icons.checkSquare(18)}
-              <span>Supabase Database Synced</span>
+          {/* Right-bottom community recycling & cleanup illustration card */}
+          <div
+            className="ecomate-stat-card"
+            style={{
+              padding: '1.1rem 1.25rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.9rem',
+              background: 'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)'
+            }}
+          >
+            <div style={{ flex: 1, minWidth: '125px' }}>
+              <span style={{
+                display: 'inline-block',
+                padding: '0.2rem 0.65rem',
+                borderRadius: '999px',
+                backgroundColor: '#dcfce7',
+                color: '#15803d',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                marginBottom: '0.45rem'
+              }}>
+                Community Action
+              </span>
+              <h4 className="ecomate-heading-font" style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: '#0f172a' }}>
+                Clean & Green Gampaha
+              </h4>
+              <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#475569', lineHeight: 1.45 }}>
+                Supporting citizen recycling and municipal cleanup drives.
+              </p>
             </div>
-            <p style={{ margin: '0.55rem 0 0 28px', fontSize: '0.82rem', color: '#9ca3af', lineHeight: 1.55 }}>
-              All schedules, trucks, and users update live and synchronize in real-time with the citizen mobile app.
-            </p>
-          </div>
 
+            <img
+              src={CLEANUP_ILLUSTRATION_SRC}
+              alt="Citizens collecting and recycling waste together"
+              style={{
+                width: '150px',
+                height: '125px',
+                objectFit: 'contain',
+                flexShrink: 0,
+                borderRadius: '10px'
+              }}
+            />
+          </div>
         </div>
-
       </div>
-
     </div>
   );
 };
