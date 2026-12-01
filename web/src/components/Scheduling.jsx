@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
 
+// Municipal council divisions in Gampaha
 const DIVISIONS = [
   'Gampaha North',
   'Gampaha South',
@@ -11,6 +12,7 @@ const DIVISIONS = [
   'Yakkala'
 ];
 
+// Waste categories with color indicators
 const WASTE_TYPES = [
   { label: 'Organic Waste', color: '#10b981' },
   { label: 'Plastic & Polythene', color: '#3b82f6' },
@@ -19,10 +21,12 @@ const WASTE_TYPES = [
   { label: 'General Waste', color: '#64748b' }
 ];
 
+// Default fleet trucks, collectors, and schedule statuses
 const TRUCKS = ['TRK-001', 'TRK-002', 'TRK-003', 'TRK-004'];
 const COLLECTORS = ['Kamal Perera', 'Nimal Silva', 'Sunil Shantha', 'Chaminda Bandara'];
 const STATUSES = ['Scheduled', 'In Progress', 'Completed', 'Cancelled'];
 
+// Main collection scheduling view component
 const Scheduling = () => {
   const { t, i18n } = useTranslation();
 
@@ -38,25 +42,25 @@ const Scheduling = () => {
     return [];
   });
 
-  // Calendar Date State (selected date and viewed month)
+  // Calendar date state (selected date and viewed month)
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
   const [currentMonth, setCurrentMonth] = useState(() => new Date().getMonth()); // 0-indexed
 
-  // Filters & Views
+  // Filters and view mode state
   const [viewMode, setViewMode] = useState('calendar'); // 'calendar' or 'table'
   const [filterDivision, setFilterDivision] = useState('All');
   const [filterWasteType, setFilterWasteType] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');
 
-  // Sync / Notification State
+  // Database sync and notification banner state
   const [isSyncing, setIsSyncing] = useState(false);
   const [dbStatusMsg, setDbStatusMsg] = useState('Connected to Supabase');
   const [lastSyncedTime, setLastSyncedTime] = useState(new Date().toLocaleTimeString());
   const [alertBanner, setAlertBanner] = useState(null);
 
-  // Modal State (Add / Edit)
+  // Add / Edit modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState('create'); // 'create' or 'edit'
   const [editingId, setEditingId] = useState(null);
@@ -80,6 +84,8 @@ const Scheduling = () => {
     };
     loadCollectors();
   }, []);
+
+  // Schedule form input state
   const [formData, setFormData] = useState({
     division: 'Gampaha North',
     date: todayStr,
@@ -90,17 +96,17 @@ const Scheduling = () => {
     status: 'Scheduled'
   });
 
-  // Delete Confirm Modal
+  // Delete confirmation modal target ID
   const [deleteId, setDeleteId] = useState(null);
 
-  // Save to localStorage whenever schedules change
+  // Persist schedules to localStorage whenever state updates
   useEffect(() => {
     try {
       localStorage.setItem('ecomate_schedules', JSON.stringify(schedules));
     } catch (_) {}
   }, [schedules]);
 
-  // Fetch from Supabase
+  // Fetch schedules from Supabase
   const fetchSchedulesFromDb = async () => {
     setIsSyncing(true);
     try {
@@ -180,7 +186,7 @@ const Scheduling = () => {
     };
   }, []);
 
-  // Calendar calculations
+  // Calendar grid date calculations
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay(); // 0 is Sunday
   // Adjust Monday-first index: Monday = 0, Sunday = 6
@@ -191,6 +197,7 @@ const Scheduling = () => {
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
+  // Navigate to previous calendar month
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
       setCurrentMonth(11);
@@ -200,6 +207,7 @@ const Scheduling = () => {
     }
   };
 
+  // Navigate to next calendar month
   const handleNextMonth = () => {
     if (currentMonth === 11) {
       setCurrentMonth(0);
@@ -209,6 +217,7 @@ const Scheduling = () => {
     }
   };
 
+  // Jump calendar view back to current date
   const handleJumpToToday = () => {
     const now = new Date();
     setCurrentYear(now.getFullYear());
@@ -226,7 +235,7 @@ const Scheduling = () => {
     return map;
   }, [schedules]);
 
-  // Filtered schedules for Display
+  // Filtered schedules for display
   const filteredSchedules = useMemo(() => {
     return schedules.filter(item => {
       // In calendar mode, if a date is selected, match the selected date (unless All Dates clicked)
@@ -240,7 +249,7 @@ const Scheduling = () => {
     });
   }, [schedules, viewMode, selectedDate, filterDivision, filterWasteType, filterStatus]);
 
-  // Open Create Modal
+  // Open Create modal prefilled with target date
   const openCreateModal = (targetDate) => {
     setModalMode('create');
     setEditingId(null);
@@ -250,13 +259,13 @@ const Scheduling = () => {
       time_slot: '07:30 AM - 10:30 AM',
       waste_type: 'Organic Waste',
       truck: 'TRK-001',
-      collector: 'Kamal Perera',
+      collector: collectorOptions[0] || 'Kamal Perera',
       status: 'Scheduled'
     });
     setIsModalOpen(true);
   };
 
-  // Open Edit Modal
+  // Open Edit modal with existing schedule record
   const openEditModal = (schedule) => {
     setModalMode('edit');
     setEditingId(schedule.id);
@@ -272,7 +281,7 @@ const Scheduling = () => {
     setIsModalOpen(true);
   };
 
-  // Handle Form Submit (Add or Edit)
+  // Handle form submit (Add or Edit)
   const handleSubmitForm = async (e) => {
     e.preventDefault();
     if (!formData.division || !formData.date) return;
@@ -349,8 +358,8 @@ const Scheduling = () => {
       }
 
     } else {
-      // Edit mode
-      const updatedSchedules = schedules.map(s => 
+      // Edit mode update
+      const updatedSchedules = schedules.map(s =>
         s.id === editingId ? { ...s, ...formData } : s
       );
       setSchedules(updatedSchedules);
@@ -411,7 +420,7 @@ const Scheduling = () => {
     setTimeout(() => setAlertBanner(null), 5000);
   };
 
-  // Handle Delete
+  // Handle delete schedule record
   const handleDeleteSchedule = async () => {
     if (!deleteId) return;
 
@@ -444,7 +453,7 @@ const Scheduling = () => {
     setTimeout(() => setAlertBanner(null), 4000);
   };
 
-  // Status badge styling helper
+  // Status badge color helper
   const getStatusBadge = (status) => {
     switch (status) {
       case 'Completed':
@@ -459,60 +468,169 @@ const Scheduling = () => {
     }
   };
 
-  // Waste type styling helper
+  // Waste type accent color helper
   const getWasteTypeBadge = (type) => {
     const match = WASTE_TYPES.find(w => w.label.toLowerCase() === (type || '').toLowerCase());
     return match ? match.color : '#10b981';
   };
 
+  // Available collector names list
+  const availableCollectors = collectorOptions.length > 0 ? collectorOptions : COLLECTORS;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      
-      {/* Top Card: Header & Controls */}
-      <div className="card glass" style={{ padding: '1.5rem' }}>
+    // Root scheduling container with Poppins primary font and pairing font families
+    <div
+      className="ecomate-sched-wrap"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.35rem',
+        fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif"
+      }}
+    >
+      {/* Font pairing & card styling definitions */}
+      <style>{`
+        .ecomate-sched-wrap,
+        .ecomate-sched-wrap button,
+        .ecomate-sched-wrap input,
+        .ecomate-sched-wrap select,
+        .ecomate-sched-wrap span,
+        .ecomate-sched-wrap p,
+        .ecomate-sched-wrap label {
+          font-family: 'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif;
+        }
+        .ecomate-sched-heading {
+          font-family: 'Plus Jakarta Sans', 'Poppins', 'Inter', sans-serif;
+        }
+        .ecomate-sched-mono {
+          font-family: 'JetBrains Mono', 'Poppins', 'Inter', monospace;
+          font-variant-numeric: tabular-nums;
+        }
+        .ecomate-sched-card {
+          background: #ffffff;
+          border: 1px solid #e5e7eb;
+          border-radius: 16px;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+        .ecomate-sched-primary-btn {
+          background: #008a0e;
+          color: #ffffff;
+          border: none;
+          border-radius: 10px;
+          padding: 0.58rem 1.05rem;
+          font-weight: 700;
+          font-size: 0.85rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-sched-primary-btn:hover {
+          background: #15803d;
+          transform: translateY(-1px);
+        }
+        .ecomate-sched-outline-btn {
+          background: #ffffff;
+          color: #111827;
+          border: 1px solid #d1d5db;
+          border-radius: 10px;
+          padding: 0.52rem 0.9rem;
+          font-weight: 600;
+          font-size: 0.84rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-sched-outline-btn:hover {
+          background: #f8fafc;
+          border-color: #9ca3af;
+        }
+        .ecomate-sched-select {
+          height: 36px;
+          padding: 0 0.75rem;
+          border-radius: 10px;
+          border: 1px solid #d1d5db;
+          background-color: #ffffff;
+          color: #111827;
+          font-size: 0.84rem;
+          font-weight: 500;
+          cursor: pointer;
+          outline: none;
+        }
+        .ecomate-sched-select:focus {
+          border-color: #008a0e;
+        }
+        .ecomate-sched-day-cell {
+          min-height: 76px;
+          padding: 7px;
+          border-radius: 12px;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          transition: all 0.15s ease;
+          box-sizing: border-box;
+        }
+        .ecomate-sched-day-cell:hover {
+          border-color: #16a34a !important;
+          transform: translateY(-1px);
+        }
+        @media (max-width: 960px) {
+          .ecomate-sched-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
+
+      {/* Top card: Header, view switcher, sync status, and filters */}
+      <div className="ecomate-sched-card" style={{ padding: '1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <h2 style={{ margin: 0, fontSize: '1.6rem', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <h2 className="ecomate-sched-heading" style={{ margin: 0, fontSize: '1.55rem', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span>📅</span> {t('schedules')}
               </h2>
               <span style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '0.2rem 0.65rem',
+                padding: '0.24rem 0.7rem',
                 borderRadius: '999px',
-                backgroundColor: '#d1fae5',
-                color: '#065f46',
-                fontSize: '0.8rem',
-                fontWeight: 600
+                backgroundColor: '#dcfce7',
+                color: '#15803d',
+                fontFamily: "'Inter', 'Poppins', sans-serif",
+                fontSize: '0.78rem',
+                fontWeight: 700
               }}>
-                <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block' }}></span>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#16a34a', display: 'inline-block' }} />
                 {t('database_synced')}
               </span>
             </div>
-            <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            <p style={{ margin: '4px 0 0', color: '#6b7280', fontSize: '0.88rem' }}>
               Gampaha Municipal Council • Collection schedule calendar and route dispatch planner
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            {/* View Switcher */}
-            <div style={{ display: 'flex', backgroundColor: '#e2e8f0', padding: '4px', borderRadius: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', flexWrap: 'wrap' }}>
+            {/* View mode switcher: Calendar vs List */}
+            <div style={{ display: 'flex', backgroundColor: '#f1f5f9', padding: '4px', borderRadius: '11px', border: '1px solid #e2e8f0' }}>
               <button
                 type="button"
                 onClick={() => setViewMode('calendar')}
                 style={{
-                  padding: '0.45rem 1rem',
+                  padding: '0.42rem 0.9rem',
                   borderRadius: '8px',
                   border: 'none',
-                  fontSize: '0.875rem',
+                  fontSize: '0.84rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                   backgroundColor: viewMode === 'calendar' ? '#ffffff' : 'transparent',
-                  color: viewMode === 'calendar' ? '#0D7C4D' : '#64748b',
-                  boxShadow: viewMode === 'calendar' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  transition: 'all 0.2s ease'
+                  color: viewMode === 'calendar' ? '#15803d' : '#64748b',
+                  boxShadow: viewMode === 'calendar' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                  transition: 'all 0.18s ease'
                 }}
               >
                 📅 {t('calendar_view')}
@@ -521,57 +639,58 @@ const Scheduling = () => {
                 type="button"
                 onClick={() => setViewMode('table')}
                 style={{
-                  padding: '0.45rem 1rem',
+                  padding: '0.42rem 0.9rem',
                   borderRadius: '8px',
                   border: 'none',
-                  fontSize: '0.875rem',
+                  fontSize: '0.84rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                   backgroundColor: viewMode === 'table' ? '#ffffff' : 'transparent',
-                  color: viewMode === 'table' ? '#0D7C4D' : '#64748b',
-                  boxShadow: viewMode === 'table' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  transition: 'all 0.2s ease'
+                  color: viewMode === 'table' ? '#15803d' : '#64748b',
+                  boxShadow: viewMode === 'table' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                  transition: 'all 0.18s ease'
                 }}
               >
                 📋 {t('list_view')}
               </button>
             </div>
 
-            {/* Refresh DB button */}
-            <button 
-              className="btn btn-outline" 
+            {/* Refresh database button */}
+            <button
+              type="button"
+              className="ecomate-sched-outline-btn"
               onClick={fetchSchedulesFromDb}
               disabled={isSyncing}
               title={t('sync_with_db')}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.875rem' }}
             >
               <span style={{ display: 'inline-block', transform: isSyncing ? 'rotate(360deg)' : 'none', transition: 'transform 0.5s ease' }}>🔄</span>
-              {isSyncing ? 'Syncing...' : 'Sync DB'}
+              <span>{isSyncing ? 'Syncing...' : 'Sync DB'}</span>
             </button>
 
-            {/* Create Schedule Button */}
-            <button 
-              className="btn btn-primary"
+            {/* Create new schedule button */}
+            <button
+              type="button"
+              className="ecomate-sched-primary-btn"
               onClick={() => openCreateModal()}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <span>+</span> {t('create_schedule')}
+              <span>+</span>
+              <span>{t('create_schedule')}</span>
             </button>
           </div>
         </div>
 
-        {/* Database Status Bar */}
+        {/* Database sync status bar */}
         <div style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '0.5rem',
-          padding: '0.6rem 1rem',
+          padding: '0.62rem 1rem',
           backgroundColor: '#f8fafc',
           borderRadius: '10px',
-          border: '1px solid #e2e8f0',
-          fontSize: '0.825rem',
+          border: '1px solid #e5e7eb',
+          fontSize: '0.82rem',
           color: '#475569'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -579,102 +698,106 @@ const Scheduling = () => {
               width: 8,
               height: 8,
               borderRadius: '50%',
-              backgroundColor: '#10b981',
-              boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.2)'
-            }}></span>
+              backgroundColor: '#16a34a',
+              boxShadow: '0 0 0 2px rgba(22, 163, 74, 0.2)'
+            }} />
             <span><strong>Status:</strong> {dbStatusMsg}</span>
           </div>
-          <div>
+          <div className="ecomate-sched-mono" style={{ fontSize: '0.78rem' }}>
             <span><strong>Last Synced:</strong> {lastSyncedTime}</span>
-            <span style={{ marginLeft: '12px' }}><strong>Total Schedules:</strong> {schedules.length}</span>
+            <span style={{ marginLeft: '14px' }}><strong>Total Schedules:</strong> {schedules.length}</span>
           </div>
         </div>
 
-        {/* Alert / Feedback Notification Banner */}
+        {/* Alert / feedback notification banner */}
         {alertBanner && (
           <div style={{
             marginTop: '0.75rem',
-            padding: '0.75rem 1rem',
+            padding: '0.72rem 1rem',
             borderRadius: '10px',
-            backgroundColor: alertBanner.type === 'success' ? '#ecfdf5' : alertBanner.type === 'warning' ? '#fffbeb' : '#eff6ff',
-            border: `1px solid ${alertBanner.type === 'success' ? '#a7f3d0' : alertBanner.type === 'warning' ? '#fde68a' : '#bfdbfe'}`,
-            color: alertBanner.type === 'success' ? '#065f46' : alertBanner.type === 'warning' ? '#92400e' : '#1e40af',
-            fontSize: '0.875rem',
+            backgroundColor: alertBanner.type === 'success' ? '#ecfdf5' : alertBanner.type === 'warning' ? '#fffbeb' : alertBanner.type === 'error' ? '#fef2f2' : '#eff6ff',
+            border: `1px solid ${alertBanner.type === 'success' ? '#a7f3d0' : alertBanner.type === 'warning' ? '#fde68a' : alertBanner.type === 'error' ? '#fecaca' : '#bfdbfe'}`,
+            color: alertBanner.type === 'success' ? '#065f46' : alertBanner.type === 'warning' ? '#92400e' : alertBanner.type === 'error' ? '#991b1b' : '#1e40af',
+            fontSize: '0.85rem',
             fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between'
           }}>
             <span>{alertBanner.text}</span>
-            <button 
-              onClick={() => setAlertBanner(null)} 
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1rem', color: 'inherit' }}
+            <button
+              type="button"
+              onClick={() => setAlertBanner(null)}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.1rem', color: 'inherit' }}
             >
               ×
             </button>
           </div>
         )}
 
-        {/* Filters Row */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem', alignItems: 'center' }}>
-          {/* Division Filter */}
+        {/* Filter controls row */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', marginTop: '1.15rem', alignItems: 'center' }}>
+          {/* Division filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b' }}>{t('division')}:</span>
-            <select 
-              className="input-field" 
-              value={filterDivision} 
+            <span style={{ fontFamily: "'Inter', 'Poppins', sans-serif", fontSize: '0.8rem', fontWeight: 600, color: '#64748b' }}>
+              {t('division')}:
+            </span>
+            <select
+              className="ecomate-sched-select"
+              value={filterDivision}
               onChange={(e) => setFilterDivision(e.target.value)}
-              style={{ width: 'auto', marginBottom: 0, padding: '0.4rem 0.75rem', fontSize: '0.85rem' }}
             >
               <option value="All">{t('all_divisions')}</option>
               {DIVISIONS.map(div => <option key={div} value={div}>{div}</option>)}
             </select>
           </div>
 
-          {/* Waste Type Filter */}
+          {/* Waste type filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b' }}>{t('waste_type')}:</span>
-            <select 
-              className="input-field" 
-              value={filterWasteType} 
+            <span style={{ fontFamily: "'Inter', 'Poppins', sans-serif", fontSize: '0.8rem', fontWeight: 600, color: '#64748b' }}>
+              {t('waste_type')}:
+            </span>
+            <select
+              className="ecomate-sched-select"
+              value={filterWasteType}
               onChange={(e) => setFilterWasteType(e.target.value)}
-              style={{ width: 'auto', marginBottom: 0, padding: '0.4rem 0.75rem', fontSize: '0.85rem' }}
             >
               <option value="All">All Waste Types</option>
               {WASTE_TYPES.map(w => <option key={w.label} value={w.label}>{w.label}</option>)}
             </select>
           </div>
 
-          {/* Status Filter */}
+          {/* Status filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b' }}>{t('status')}:</span>
-            <select 
-              className="input-field" 
-              value={filterStatus} 
+            <span style={{ fontFamily: "'Inter', 'Poppins', sans-serif", fontSize: '0.8rem', fontWeight: 600, color: '#64748b' }}>
+              {t('status')}:
+            </span>
+            <select
+              className="ecomate-sched-select"
+              value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              style={{ width: 'auto', marginBottom: 0, padding: '0.4rem 0.75rem', fontSize: '0.85rem' }}
             >
               <option value="All">All Statuses</option>
               {STATUSES.map(st => <option key={st} value={st}>{st}</option>)}
             </select>
           </div>
 
-          {/* Jump to Today & View All Dates buttons */}
+          {/* Today and All Dates quick buttons */}
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.5rem' }}>
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={handleJumpToToday}
-              className="btn btn-outline"
-              style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+              className="ecomate-sched-outline-btn"
+              style={{ padding: '0.38rem 0.8rem', fontSize: '0.8rem' }}
             >
               {t('today')}
             </button>
             {selectedDate && (
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={() => setSelectedDate(null)}
-                className="btn btn-outline"
-                style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem', borderColor: '#94a3b8' }}
+                className="ecomate-sched-outline-btn"
+                style={{ padding: '0.38rem 0.8rem', fontSize: '0.8rem' }}
               >
                 {t('all_dates')}
               </button>
@@ -683,30 +806,44 @@ const Scheduling = () => {
         </div>
       </div>
 
-      {/* Main Content Area: Calendar View or Table View */}
+      {/* Main view: Monthly Calendar + Selected Date Panel, or Full Table View */}
       {viewMode === 'calendar' ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 1.2fr) minmax(340px, 1fr)', gap: '1.5rem', alignItems: 'start' }}>
-          
-          {/* Interactive Monthly Calendar Card */}
-          <div className="card glass" style={{ padding: '1.5rem' }}>
-            {/* Month Header with Navigation */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#1e293b' }}>
+        <div
+          className="ecomate-sched-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(340px, 1.35fr) minmax(300px, 1fr)',
+            gap: '1.35rem',
+            alignItems: 'start'
+          }}
+        >
+          {/* Left card: Monthly calendar grid */}
+          <div className="ecomate-sched-card" style={{ padding: '1.5rem' }}>
+            {/* Month header and prev/next navigation */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                <h3 className="ecomate-sched-heading" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>
                   {monthNames[currentMonth]} {currentYear}
                 </h3>
                 {todayStr.startsWith(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`) && (
-                  <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#e2e8f0', color: '#475569', fontWeight: 600 }}>
+                  <span style={{
+                    fontSize: '0.74rem',
+                    padding: '0.2rem 0.6rem',
+                    borderRadius: '7px',
+                    backgroundColor: '#f1f5f9',
+                    color: '#475569',
+                    fontWeight: 600
+                  }}>
                     Current Month
                   </span>
                 )}
               </div>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', gap: '0.45rem' }}>
                 <button
                   type="button"
                   onClick={handlePrevMonth}
-                  className="btn btn-outline"
-                  style={{ padding: '0.35rem 0.7rem', fontSize: '0.9rem' }}
+                  className="ecomate-sched-outline-btn"
+                  style={{ padding: '0.38rem 0.7rem', fontSize: '0.85rem' }}
                   title="Previous Month"
                 >
                   ◀
@@ -714,8 +851,8 @@ const Scheduling = () => {
                 <button
                   type="button"
                   onClick={handleNextMonth}
-                  className="btn btn-outline"
-                  style={{ padding: '0.35rem 0.7rem', fontSize: '0.9rem' }}
+                  className="ecomate-sched-outline-btn"
+                  style={{ padding: '0.38rem 0.7rem', fontSize: '0.85rem' }}
                   title="Next Month"
                 >
                   ▶
@@ -723,14 +860,15 @@ const Scheduling = () => {
               </div>
             </div>
 
-            {/* Days of Week Header */}
+            {/* Weekday column headers */}
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(7, 1fr)',
               gap: '6px',
               textAlign: 'center',
+              fontFamily: "'Inter', 'Poppins', sans-serif",
               fontWeight: 700,
-              fontSize: '0.8rem',
+              fontSize: '0.78rem',
               color: '#64748b',
               marginBottom: '8px'
             }}>
@@ -743,18 +881,26 @@ const Scheduling = () => {
               <div style={{ color: '#ef4444' }}>Sun</div>
             </div>
 
-            {/* Calendar Days Grid */}
+            {/* Calendar day cells */}
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(7, 1fr)',
               gap: '6px'
             }}>
-              {/* Empty placeholder cells before 1st of month */}
+              {/* Empty cells before the 1st day of the month */}
               {Array.from({ length: startOffset }).map((_, i) => (
-                <div key={`empty-${i}`} style={{ height: '76px', borderRadius: '10px', backgroundColor: 'rgba(241, 245, 249, 0.4)' }} />
+                <div
+                  key={`empty-${i}`}
+                  style={{
+                    minHeight: '76px',
+                    borderRadius: '12px',
+                    backgroundColor: '#f8fafc',
+                    border: '1px solid #f1f5f9'
+                  }}
+                />
               ))}
 
-              {/* Day cells */}
+              {/* Active month day cells */}
               {Array.from({ length: daysInMonth }).map((_, i) => {
                 const dayNum = i + 1;
                 const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
@@ -765,71 +911,70 @@ const Scheduling = () => {
                 return (
                   <div
                     key={dateKey}
+                    className="ecomate-sched-day-cell"
                     onClick={() => setSelectedDate(dateKey)}
                     style={{
-                      minHeight: '76px',
-                      padding: '6px',
-                      borderRadius: '12px',
-                      cursor: 'pointer',
-                      border: isSelected 
-                        ? '2px solid #0D7C4D' 
-                        : isToday 
-                          ? '2px solid #10b981' 
-                          : '1px solid #e2e8f0',
-                      backgroundColor: isSelected 
-                        ? '#ecfdf5' 
-                        : isToday 
-                          ? '#f0fdf4' 
+                      border: isSelected
+                        ? '2px solid #008a0e'
+                        : isToday
+                          ? '1.5px solid #16a34a'
+                          : '1px solid #e5e7eb',
+                      backgroundColor: isSelected
+                        ? '#f0fdf4'
+                        : isToday
+                          ? '#f7fef9'
                           : '#ffffff',
-                      boxShadow: isSelected ? '0 4px 12px rgba(13, 124, 77, 0.15)' : 'none',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      transition: 'all 0.15s ease'
+                      boxShadow: isSelected ? '0 4px 12px rgba(0, 138, 14, 0.12)' : 'none'
                     }}
                   >
-                    {/* Date number & Today tag */}
+                    {/* Day number and schedule count badge */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{
-                        fontSize: '0.85rem',
-                        fontWeight: isSelected || isToday ? 800 : 600,
-                        color: isSelected ? '#065f46' : isToday ? '#10b981' : '#1e293b'
-                      }}>
+                      <span
+                        className="ecomate-sched-mono"
+                        style={{
+                          fontSize: '0.84rem',
+                          fontWeight: isSelected || isToday ? 800 : 600,
+                          color: isSelected ? '#15803d' : isToday ? '#16a34a' : '#0f172a'
+                        }}
+                      >
                         {dayNum}
                       </span>
                       {daySchedules.length > 0 && (
-                        <span style={{
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                          padding: '1px 5px',
-                          borderRadius: '8px',
-                          backgroundColor: '#0D7C4D',
-                          color: '#ffffff'
-                        }}>
+                        <span
+                          className="ecomate-sched-mono"
+                          style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            padding: '1px 6px',
+                            borderRadius: '8px',
+                            backgroundColor: '#008a0e',
+                            color: '#ffffff'
+                          }}
+                        >
                           {daySchedules.length}
                         </span>
                       )}
                     </div>
 
-                    {/* Schedule items preview / chips */}
+                    {/* Preview chips for schedules on this date */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' }}>
                       {daySchedules.slice(0, 2).map((sch, idx) => (
                         <div
                           key={idx}
                           title={`${sch.division}: ${sch.waste_type} (${sch.time_slot})`}
                           style={{
-                            fontSize: '0.65rem',
+                            fontSize: '0.66rem',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
-                            padding: '2px 4px',
+                            padding: '2px 5px',
                             borderRadius: '4px',
-                            backgroundColor: getWasteTypeBadge(sch.waste_type) + '18',
+                            backgroundColor: `${getWasteTypeBadge(sch.waste_type)}1a`,
                             color: getWasteTypeBadge(sch.waste_type),
                             fontWeight: 600
                           }}
                         >
-                          • {sch.division.replace('Gampaha ', '')}
+                          • {sch.division}
                         </div>
                       ))}
                       {daySchedules.length > 2 && (
@@ -843,170 +988,139 @@ const Scheduling = () => {
               })}
             </div>
 
-            {/* Waste type color legend */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0', fontSize: '0.8rem' }}>
+            {/* Waste category legend at bottom of calendar */}
+            <div style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '1rem',
+              marginTop: '1.15rem',
+              paddingTop: '0.9rem',
+              borderTop: '1px solid #f1f5f9',
+              fontSize: '0.78rem',
+              color: '#4b5563'
+            }}>
               {WASTE_TYPES.map(w => (
-                <div key={w.label} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: w.color }}></span>
-                  <span style={{ color: '#475569' }}>{w.label}</span>
+                <div key={w.label} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 500 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: w.color, display: 'inline-block' }} />
+                  <span>{w.label}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right Panel: Selected Date Schedule Cards List */}
-          <div className="card glass" style={{ padding: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          {/* Right card: Selected date trips list or empty state */}
+          <div className="ecomate-sched-card" style={{ padding: '1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '1.25rem' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.25rem', color: '#0f172a' }}>
-                  {selectedDate ? `${t('selected_date')}: ${selectedDate}` : t('all_dates')}
+                <h3 className="ecomate-sched-heading" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0f172a' }}>
+                  {selectedDate ? `Selected Date: ${selectedDate}` : 'All Matching Schedules'}
                 </h3>
-                <p style={{ margin: '2px 0 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                <p style={{ margin: '3px 0 0', fontSize: '0.83rem', color: '#6b7280' }}>
                   {filteredSchedules.length} collection {filteredSchedules.length === 1 ? 'trip' : 'trips'} scheduled
                 </p>
               </div>
-              <button 
-                className="btn btn-primary"
+              <button
+                type="button"
+                className="ecomate-sched-primary-btn"
                 onClick={() => openCreateModal(selectedDate)}
-                style={{ padding: '0.4rem 0.85rem', fontSize: '0.85rem' }}
               >
-                + Add Trip
+                <span>+</span>
+                <span>Add Trip</span>
               </button>
             </div>
 
             {filteredSchedules.length === 0 ? (
               <div style={{
                 textAlign: 'center',
-                padding: '3rem 1.5rem',
-                backgroundColor: '#f8fafc',
-                borderRadius: '16px',
-                border: '1px dashed #cbd5e1'
+                padding: '3rem 1.25rem',
+                borderRadius: '14px',
+                border: '1px dashed #d1d5db',
+                backgroundColor: '#fafafa'
               }}>
-                <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🗓️</div>
-                <h4 style={{ margin: 0, color: '#334155' }}>{t('no_schedules')}</h4>
-                <p style={{ margin: '6px 0 1.25rem', color: '#64748b', fontSize: '0.875rem' }}>
-                  {selectedDate 
-                    ? `No waste collection trips currently planned for ${selectedDate}.` 
-                    : 'No schedules match the selected filters.'}
+                <div style={{ fontSize: '2rem', marginBottom: '0.6rem' }}>📅</div>
+                <h4 className="ecomate-sched-heading" style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#111827' }}>
+                  No schedules found
+                </h4>
+                <p style={{ margin: '6px auto 1.25rem', maxWidth: '280px', fontSize: '0.84rem', color: '#6b7280', lineHeight: 1.5 }}>
+                  No waste collection trips currently planned for {selectedDate || 'the selected filters'}.
                 </p>
-                <button 
-                  className="btn btn-primary"
+                <button
+                  type="button"
+                  className="ecomate-sched-primary-btn"
                   onClick={() => openCreateModal(selectedDate)}
-                  style={{ fontSize: '0.875rem' }}
                 >
-                  + Create Schedule for this Date
+                  <span>+</span>
+                  <span>Create Schedule for this Date</span>
                 </button>
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', maxHeight: '620px', overflowY: 'auto', paddingRight: '4px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 {filteredSchedules.map(sch => {
-                  const statusStyle = getStatusBadge(sch.status);
-                  const wasteColor = getWasteTypeBadge(sch.waste_type);
-
+                  const badge = getStatusBadge(sch.status);
                   return (
-                    <div 
+                    <div
                       key={sch.id}
                       style={{
-                        padding: '1rem 1.15rem',
-                        borderRadius: '14px',
-                        backgroundColor: '#ffffff',
-                        border: '1px solid #e2e8f0',
-                        boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+                        padding: '0.95rem 1rem',
+                        borderRadius: '12px',
+                        border: '1px solid #e5e7eb',
+                        backgroundColor: '#f8fafc',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '0.65rem'
+                        gap: '0.5rem'
                       }}
                     >
-                      {/* Card Header: Division & Status */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.92rem', color: '#0f172a' }}>
                           {sch.division}
                         </span>
                         <span style={{
                           padding: '0.2rem 0.65rem',
                           borderRadius: '999px',
-                          fontSize: '0.75rem',
+                          fontSize: '0.73rem',
                           fontWeight: 700,
-                          backgroundColor: statusStyle.bg,
-                          color: statusStyle.color,
-                          border: `1px solid ${statusStyle.border}`
+                          backgroundColor: badge.bg,
+                          color: badge.color,
+                          border: `1px solid ${badge.border}`
                         }}>
                           {sch.status}
                         </span>
                       </div>
 
-                      {/* Waste Type Chip & Time Slot */}
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                          padding: '0.2rem 0.6rem',
-                          borderRadius: '6px',
-                          fontSize: '0.8rem',
-                          fontWeight: 700,
-                          backgroundColor: wasteColor + '15',
-                          color: wasteColor
-                        }}>
-                          <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: wasteColor }}></span>
-                          {sch.waste_type}
-                        </span>
-
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          fontSize: '0.8rem',
-                          color: '#475569',
-                          fontWeight: 600
-                        }}>
-                          ⏰ {sch.time_slot}
-                        </span>
+                      <div className="ecomate-sched-mono" style={{ fontSize: '0.78rem', color: '#475569' }}>
+                        {sch.date} • {sch.time_slot} • {sch.truck}
                       </div>
 
-                      {/* Date, Truck, and Collector details */}
-                      <div style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(3, 1fr)',
-                        gap: '0.5rem',
-                        fontSize: '0.8rem',
-                        color: '#64748b',
-                        padding: '0.5rem 0.6rem',
-                        backgroundColor: '#f8fafc',
-                        borderRadius: '8px'
-                      }}>
-                        <div>
-                          <strong style={{ color: '#334155', display: 'block' }}>Date</strong>
-                          {sch.date}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.2rem' }}>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 600, color: getWasteTypeBadge(sch.waste_type) }}>
+                          {sch.waste_type} • {sch.collector}
+                        </span>
+                        <div style={{ display: 'flex', gap: '0.45rem' }}>
+                          <button
+                            type="button"
+                            className="ecomate-sched-outline-btn"
+                            style={{ padding: '0.3rem 0.65rem', fontSize: '0.76rem' }}
+                            onClick={() => openEditModal(sch)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteId(sch.id)}
+                            style={{
+                              padding: '0.3rem 0.65rem',
+                              borderRadius: '8px',
+                              border: '1px solid #fecaca',
+                              backgroundColor: '#fef2f2',
+                              color: '#dc2626',
+                              fontSize: '0.76rem',
+                              fontWeight: 600,
+                              cursor: 'pointer'
+                            }}
+                          >
+                            Delete
+                          </button>
                         </div>
-                        <div>
-                          <strong style={{ color: '#334155', display: 'block' }}>Truck</strong>
-                          🚛 {sch.truck}
-                        </div>
-                        <div>
-                          <strong style={{ color: '#334155', display: 'block' }}>Collector</strong>
-                          👤 {sch.collector}
-                        </div>
-                      </div>
-
-                      {/* Actions: Edit & Delete */}
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', paddingTop: '0.25rem' }}>
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          onClick={() => openEditModal(sch)}
-                          style={{ padding: '0.25rem 0.65rem', fontSize: '0.8rem' }}
-                        >
-                          ✏️ {t('edit')}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          onClick={() => setDeleteId(sch.id)}
-                          style={{ padding: '0.25rem 0.65rem', fontSize: '0.8rem', color: '#ef4444', borderColor: '#fca5a5' }}
-                        >
-                          🗑️ {t('delete')}
-                        </button>
                       </div>
                     </div>
                   );
@@ -1016,150 +1130,122 @@ const Scheduling = () => {
           </div>
         </div>
       ) : (
-        /* Full Table / List View */
-        <div className="card glass" style={{ padding: '1.5rem' }}>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-              <thead>
-                <tr style={{ borderBottom: '2px solid var(--border)', color: 'var(--text-muted)' }}>
-                  <th style={{ padding: '1rem' }}>{t('division')}</th>
-                  <th style={{ padding: '1rem' }}>{t('date')}</th>
-                  <th style={{ padding: '1rem' }}>{t('time_slot')}</th>
-                  <th style={{ padding: '1rem' }}>{t('waste_type')}</th>
-                  <th style={{ padding: '1rem' }}>{t('truck')}</th>
-                  <th style={{ padding: '1rem' }}>{t('collector')}</th>
-                  <th style={{ padding: '1rem' }}>{t('status')}</th>
-                  <th style={{ padding: '1rem', textAlign: 'right' }}>{t('actions')}</th>
+        /* List / Table view card */
+        <div className="ecomate-sched-card" style={{ padding: '1.5rem', overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #e5e7eb', textAlign: 'left', color: '#4b5563' }}>
+                <th style={{ padding: '0.75rem' }}>Date</th>
+                <th style={{ padding: '0.75rem' }}>Division</th>
+                <th style={{ padding: '0.75rem' }}>Time Slot</th>
+                <th style={{ padding: '0.75rem' }}>Waste Type</th>
+                <th style={{ padding: '0.75rem' }}>Truck</th>
+                <th style={{ padding: '0.75rem' }}>Collector</th>
+                <th style={{ padding: '0.75rem' }}>Status</th>
+                <th style={{ padding: '0.75rem', textAlign: 'right' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSchedules.length === 0 ? (
+                <tr>
+                  <td colSpan="8" style={{ textAlign: 'center', padding: '2.5rem', color: '#6b7280' }}>
+                    No schedules available for the selected filters.
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {filteredSchedules.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-                      {t('no_schedules')}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredSchedules.map(sch => {
-                    const statusStyle = getStatusBadge(sch.status);
-                    const wasteColor = getWasteTypeBadge(sch.waste_type);
-
-                    return (
-                      <tr key={sch.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '1rem', fontWeight: 700, color: '#0f172a' }}>
-                          {sch.division}
-                        </td>
-                        <td style={{ padding: '1rem', whiteSpace: 'nowrap' }}>
-                          {sch.date}
-                        </td>
-                        <td style={{ padding: '1rem', fontSize: '0.875rem' }}>
-                          {sch.time_slot}
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <span style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            padding: '0.2rem 0.5rem',
-                            borderRadius: '4px',
-                            fontSize: '0.8rem',
-                            fontWeight: 600,
-                            backgroundColor: wasteColor + '18',
-                            color: wasteColor
-                          }}>
-                            {sch.waste_type}
-                          </span>
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          🚛 {sch.truck}
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          {sch.collector}
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <span style={{ 
-                            padding: '0.25rem 0.75rem', 
-                            borderRadius: '999px', 
-                            fontSize: '0.8rem',
-                            fontWeight: 700,
-                            backgroundColor: statusStyle.bg,
-                            color: statusStyle.color
-                          }}>
-                            {sch.status}
-                          </span>
-                        </td>
-                        <td style={{ padding: '1rem', textAlign: 'right' }}>
-                          <div style={{ display: 'inline-flex', gap: '0.5rem' }}>
-                            <button 
-                              className="btn btn-outline" 
-                              onClick={() => openEditModal(sch)}
-                              style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}
-                            >
-                              {t('edit')}
-                            </button>
-                            <button 
-                              className="btn btn-outline" 
-                              onClick={() => setDeleteId(sch.id)}
-                              style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem', color: '#ef4444', borderColor: '#fca5a5' }}
-                            >
-                              {t('delete')}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+              ) : (
+                filteredSchedules.map(sch => {
+                  const badge = getStatusBadge(sch.status);
+                  return (
+                    <tr key={sch.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td className="ecomate-sched-mono" style={{ padding: '0.75rem', fontWeight: 600 }}>{sch.date}</td>
+                      <td style={{ padding: '0.75rem', fontWeight: 600, color: '#0f172a' }}>{sch.division}</td>
+                      <td style={{ padding: '0.75rem', color: '#475569' }}>{sch.time_slot}</td>
+                      <td style={{ padding: '0.75rem', fontWeight: 600, color: getWasteTypeBadge(sch.waste_type) }}>{sch.waste_type}</td>
+                      <td className="ecomate-sched-mono" style={{ padding: '0.75rem' }}>{sch.truck}</td>
+                      <td style={{ padding: '0.75rem' }}>{sch.collector}</td>
+                      <td style={{ padding: '0.75rem' }}>
+                        <span style={{
+                          padding: '0.2rem 0.65rem',
+                          borderRadius: '999px',
+                          fontSize: '0.74rem',
+                          fontWeight: 700,
+                          backgroundColor: badge.bg,
+                          color: badge.color
+                        }}>
+                          {sch.status}
+                        </span>
+                      </td>
+                      <td style={{ padding: '0.75rem', textAlign: 'right' }}>
+                        <div style={{ display: 'inline-flex', gap: '0.45rem' }}>
+                          <button
+                            type="button"
+                            className="ecomate-sched-outline-btn"
+                            style={{ padding: '0.3rem 0.65rem', fontSize: '0.76rem' }}
+                            onClick={() => openEditModal(sch)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteId(sch.id)}
+                            style={{
+                              padding: '0.3rem 0.65rem',
+                              borderRadius: '8px',
+                              border: '1px solid #fecaca',
+                              backgroundColor: '#fef2f2',
+                              color: '#dc2626',
+                              fontSize: '0.76rem',
+                              fontWeight: 600,
+                              cursor: 'pointer'
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
       )}
 
-      {/* Modal: Add or Edit Schedule */}
+      {/* Create / Edit schedule modal */}
       {isModalOpen && (
         <div style={{
           position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          backdropFilter: 'blur(4px)',
+          inset: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.5)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          zIndex: 1000,
-          padding: '1rem'
+          padding: '1rem',
+          zIndex: 50
         }}>
-          <div className="card" style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '20px',
-            maxWidth: '520px',
-            width: '100%',
-            padding: '2rem',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h3 style={{ margin: 0, fontSize: '1.35rem', color: '#0f172a' }}>
-                {modalMode === 'create' ? t('create_schedule') : t('edit_schedule')}
+          <div className="ecomate-sched-card" style={{ width: '100%', maxWidth: '480px', padding: '1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.15rem' }}>
+              <h3 className="ecomate-sched-heading" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0f172a' }}>
+                {modalMode === 'create' ? 'Create Collection Schedule' : 'Edit Collection Schedule'}
               </h3>
-              <button 
+              <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#64748b' }}
+                style={{ background: 'none', border: 'none', fontSize: '1.3rem', cursor: 'pointer', color: '#64748b' }}
               >
                 ×
               </button>
             </div>
 
-            <form onSubmit={handleSubmitForm}>
-              {/* Division */}
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                  {t('division')}
+            <form onSubmit={handleSubmitForm} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
+                  Division
                 </label>
-                <select 
-                  className="input-field"
+                <select
+                  className="ecomate-sched-select"
+                  style={{ width: '100%' }}
                   value={formData.division}
                   onChange={(e) => setFormData({ ...formData, division: e.target.value })}
                   required
@@ -1168,109 +1254,103 @@ const Scheduling = () => {
                 </select>
               </div>
 
-              {/* Date & Time Slot Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                    {t('date')}
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
+                    Date
                   </label>
-                  <input 
-                    type="date" 
-                    className="input-field"
+                  <input
+                    type="date"
+                    className="ecomate-sched-select"
+                    style={{ width: '100%', boxSizing: 'border-box' }}
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                     required
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                    {t('time_slot')}
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
+                    Time Slot
                   </label>
-                  <select
-                    className="input-field"
+                  <input
+                    type="text"
+                    className="ecomate-sched-select"
+                    style={{ width: '100%', boxSizing: 'border-box' }}
                     value={formData.time_slot}
                     onChange={(e) => setFormData({ ...formData, time_slot: e.target.value })}
-                  >
-                    <option value="07:30 AM - 10:30 AM">07:30 AM - 10:30 AM</option>
-                    <option value="08:00 AM - 11:30 AM">08:00 AM - 11:30 AM</option>
-                    <option value="10:30 AM - 01:30 PM">10:30 AM - 01:30 PM</option>
-                    <option value="01:30 PM - 04:30 PM">01:30 PM - 04:30 PM</option>
-                    <option value="02:00 PM - 05:00 PM">02:00 PM - 05:00 PM</option>
-                  </select>
+                    required
+                  />
                 </div>
               </div>
 
-              {/* Waste Type */}
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                  {t('waste_type')}
-                </label>
-                <select 
-                  className="input-field"
-                  value={formData.waste_type}
-                  onChange={(e) => setFormData({ ...formData, waste_type: e.target.value })}
-                >
-                  {WASTE_TYPES.map(w => <option key={w.label} value={w.label}>{w.label}</option>)}
-                </select>
-              </div>
-
-              {/* Truck & Collector */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                    {t('truck')}
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
+                    Waste Type
                   </label>
-                  <select 
-                    className="input-field"
+                  <select
+                    className="ecomate-sched-select"
+                    style={{ width: '100%' }}
+                    value={formData.waste_type}
+                    onChange={(e) => setFormData({ ...formData, waste_type: e.target.value })}
+                  >
+                    {WASTE_TYPES.map(w => <option key={w.label} value={w.label}>{w.label}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
+                    Truck
+                  </label>
+                  <select
+                    className="ecomate-sched-select"
+                    style={{ width: '100%' }}
                     value={formData.truck}
                     onChange={(e) => setFormData({ ...formData, truck: e.target.value })}
                   >
                     {TRUCKS.map(trk => <option key={trk} value={trk}>{trk}</option>)}
                   </select>
                 </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                    {t('collector')}
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
+                    Collector
                   </label>
-                  <select 
-                    className="input-field"
+                  <select
+                    className="ecomate-sched-select"
+                    style={{ width: '100%' }}
                     value={formData.collector}
                     onChange={(e) => setFormData({ ...formData, collector: e.target.value })}
                   >
-                    {collectorOptions.length > 0 ? (
-                      collectorOptions.map(c => <option key={c} value={c}>{c}</option>)
-                    ) : (
-                      <option value="Assigned Collector">Assigned Collector</option>
-                    )}
+                    {availableCollectors.map(col => <option key={col} value={col}>{col}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
+                    Status
+                  </label>
+                  <select
+                    className="ecomate-sched-select"
+                    style={{ width: '100%' }}
+                    value={formData.status}
+                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  >
+                    {STATUSES.map(st => <option key={st} value={st}>{st}</option>)}
                   </select>
                 </div>
               </div>
 
-              {/* Status */}
-              <div style={{ marginBottom: '1.5rem' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                  {t('status')}
-                </label>
-                <select 
-                  className="input-field"
-                  value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                >
-                  {STATUSES.map(st => <option key={st} value={st}>{st}</option>)}
-                </select>
-              </div>
-
-              {/* Modal Actions */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-                <button 
-                  type="button" 
-                  className="btn btn-outline" 
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '0.6rem' }}>
+                <button
+                  type="button"
+                  className="ecomate-sched-outline-btn"
                   onClick={() => setIsModalOpen(false)}
                 >
-                  {t('cancel')}
+                  Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  {modalMode === 'create' ? t('save') : t('update')}
+                <button type="submit" className="ecomate-sched-primary-btn">
+                  {modalMode === 'create' ? 'Save Schedule' : 'Update Schedule'}
                 </button>
               </div>
             </form>
@@ -1278,57 +1358,53 @@ const Scheduling = () => {
         </div>
       )}
 
-      {/* Modal: Delete Confirmation */}
+      {/* Delete confirmation modal */}
       {deleteId && (
         <div style={{
           position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          backdropFilter: 'blur(4px)',
+          inset: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.5)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          zIndex: 1000,
-          padding: '1rem'
+          padding: '1rem',
+          zIndex: 50
         }}>
-          <div className="card" style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '20px',
-            maxWidth: '440px',
-            width: '100%',
-            padding: '2rem',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
-          }}>
-            <h3 style={{ margin: '0 0 0.75rem', color: '#991b1b', fontSize: '1.25rem' }}>
-              🗑️ {t('delete')} Schedule
-            </h3>
-            <p style={{ margin: '0 0 1.5rem', color: '#475569', fontSize: '0.95rem' }}>
-              {t('delete_schedule_confirm')}
+          <div className="ecomate-sched-card" style={{ width: '100%', maxWidth: '380px', padding: '1.4rem', textAlign: 'center' }}>
+            <h4 className="ecomate-sched-heading" style={{ margin: '0 0 0.5rem', fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
+              Delete Schedule?
+            </h4>
+            <p style={{ margin: '0 0 1.2rem', fontSize: '0.85rem', color: '#6b7280' }}>
+              Are you sure you want to remove this collection schedule from the database?
             </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-              <button 
-                type="button" 
-                className="btn btn-outline" 
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.6rem' }}>
+              <button
+                type="button"
+                className="ecomate-sched-outline-btn"
                 onClick={() => setDeleteId(null)}
               >
-                {t('cancel')}
+                Cancel
               </button>
-              <button 
-                type="button" 
-                className="btn btn-primary"
+              <button
+                type="button"
                 onClick={handleDeleteSchedule}
-                style={{ backgroundColor: '#ef4444', borderColor: '#ef4444' }}
+                style={{
+                  padding: '0.52rem 1rem',
+                  borderRadius: '10px',
+                  border: 'none',
+                  backgroundColor: '#dc2626',
+                  color: '#ffffff',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
               >
-                {t('delete')}
+                Delete
               </button>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 };
