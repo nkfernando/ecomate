@@ -9,16 +9,21 @@ import RoutesMap from './components/RoutesMap';
 import RequestsManagement from './components/RequestsManagement';
 import ReportsManagement from './components/ReportsManagement';
 import { supabase } from './supabaseClient';
+import councilLogo from './assets/lg.png';
 
-// Clean inline SVG icons for sidebar, municipal emblem, header, and login UI
+// Clean inline SVG icons and municipal logo image for sidebar, header, and login UI
 const AppIcons = {
   municipalLogo: () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 2L4 5.5v6.5c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V5.5L12 2z" />
-      <path d="M8 11h8" />
-      <path d="M12 7v8" />
-      <path d="M9.5 14.5h5" />
-    </svg>
+    <img
+      src={councilLogo}
+      alt="Gampaha Municipal Council"
+      style={{
+        width: '28px',
+        height: '28px',
+        objectFit: 'contain',
+        borderRadius: '6px'
+      }}
+    />
   ),
   dashboard: () => (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -94,7 +99,7 @@ const Login = ({ setRole }) => {
     if (e && e.preventDefault) e.preventDefault();
     setLoading(true);
     setError('');
-    
+
     try {
       const trimmedEmail = (email || '').trim();
       const trimmedPass = (password || '').trim();
@@ -160,13 +165,14 @@ const Login = ({ setRole }) => {
           width: '54px',
           height: '54px',
           borderRadius: '14px',
-          backgroundColor: '#008a0e',
+          backgroundColor: '#ffffff',
           color: '#ffffff',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
           marginBottom: '0.85rem',
-          boxShadow: '0 6px 16px rgba(0, 138, 14, 0.25)'
+          border: '1px solid #e2e8f0',
+          boxShadow: '0 6px 16px rgba(15, 23, 42, 0.1)'
         }}>
           {AppIcons.municipalLogo()}
         </div>
@@ -177,25 +183,25 @@ const Login = ({ setRole }) => {
           Gampaha Municipal Council • SWMS Portal
         </p>
       </div>
-      
+
       {error && (
         <div style={{ color: '#dc2626', backgroundColor: '#fee2e2', padding: '0.6rem 0.85rem', borderRadius: '10px', marginBottom: '1rem', textAlign: 'center', fontSize: '0.85rem', fontWeight: 500 }}>
           {error}
         </div>
       )}
-      
+
       <form onSubmit={handleLogin}>
         <div style={{ marginBottom: '1rem' }}>
           <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#374151', display: 'block', marginBottom: '6px' }}>
             {t('email')}
           </label>
-          <input 
-            type="email" 
-            placeholder={t('email')} 
-            className="input-field" 
-            value={email} 
-            onChange={(e) => setEmail(e.target.value)} 
-            required 
+          <input
+            type="email"
+            placeholder={t('email')}
+            className="input-field"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
           />
         </div>
 
@@ -203,13 +209,13 @@ const Login = ({ setRole }) => {
           <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#374151', display: 'block', marginBottom: '6px' }}>
             {t('password')}
           </label>
-          <input 
-            type="password" 
-            placeholder={t('password')} 
-            className="input-field" 
-            value={password} 
-            onChange={(e) => setPassword(e.target.value)} 
-            required 
+          <input
+            type="password"
+            placeholder={t('password')}
+            className="input-field"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
           />
         </div>
 
@@ -239,15 +245,15 @@ const Login = ({ setRole }) => {
           Quick Portal Access:
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
-          <button 
-            type="button" 
+          <button
+            type="button"
             className="ecomate-quick-login-btn"
             onClick={() => handleQuickLogin('Admin')}
           >
             Admin Access
           </button>
-          <button 
-            type="button" 
+          <button
+            type="button"
             className="ecomate-quick-login-btn"
             onClick={() => handleQuickLogin('Supervisor')}
           >
@@ -469,7 +475,7 @@ function App() {
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  backgroundColor: '#008a0e',
+                  backgroundColor: '#ffffff',
                   color: '#ffffff',
                   display: 'flex',
                   alignItems: 'center',
@@ -506,8 +512,8 @@ function App() {
               <ul className="ecomate-sidebar-menu">
                 {/* 1. Dashboard */}
                 <li>
-                  <NavLink 
-                    to="/" 
+                  <NavLink
+                    to="/"
                     end
                     className={({ isActive }) => `ecomate-sidebar-link ${isActive ? 'active' : ''}`}
                   >
@@ -518,8 +524,8 @@ function App() {
 
                 {/* 2. Collection Schedules */}
                 <li>
-                  <NavLink 
-                    to="/schedules" 
+                  <NavLink
+                    to="/schedules"
                     className={({ isActive }) => `ecomate-sidebar-link ${isActive ? 'active' : ''}`}
                   >
                     {AppIcons.calendar()}
@@ -529,8 +535,8 @@ function App() {
 
                 {/* 3. Citizen Truck Requests */}
                 <li>
-                  <NavLink 
-                    to="/requests" 
+                  <NavLink
+                    to="/requests"
                     className={({ isActive }) => `ecomate-sidebar-link ${isActive ? 'active' : ''}`}
                   >
                     {AppIcons.truck()}
@@ -540,8 +546,8 @@ function App() {
 
                 {/* 4. Citizen Waste Reports */}
                 <li>
-                  <NavLink 
-                    to="/reports" 
+                  <NavLink
+                    to="/reports"
                     className={({ isActive }) => `ecomate-sidebar-link ${isActive ? 'active' : ''}`}
                   >
                     {AppIcons.alert()}
@@ -551,8 +557,8 @@ function App() {
 
                 {/* 5. News & Announcements */}
                 <li>
-                  <NavLink 
-                    to="/news" 
+                  <NavLink
+                    to="/news"
                     className={({ isActive }) => `ecomate-sidebar-link ${isActive ? 'active' : ''}`}
                   >
                     {AppIcons.megaphone()}
@@ -563,8 +569,8 @@ function App() {
                 {/* 6. Manage Users - accessible to Admin */}
                 {role === 'Admin' && (
                   <li>
-                    <NavLink 
-                      to="/users" 
+                    <NavLink
+                      to="/users"
                       className={({ isActive }) => `ecomate-sidebar-link ${isActive ? 'active' : ''}`}
                     >
                       {AppIcons.users()}
@@ -575,8 +581,8 @@ function App() {
 
                 {/* 7. Live Routes & OpenStreetMap */}
                 <li>
-                  <NavLink 
-                    to="/routes" 
+                  <NavLink
+                    to="/routes"
                     className={({ isActive }) => `ecomate-sidebar-link ${isActive ? 'active' : ''}`}
                   >
                     {AppIcons.map()}
@@ -624,9 +630,9 @@ function App() {
             </h3>
 
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-              <select 
-                className="ecomate-lang-select" 
-                onChange={(e) => changeLanguage(e.target.value)} 
+              <select
+                className="ecomate-lang-select"
+                onChange={(e) => changeLanguage(e.target.value)}
                 value={i18n.language}
               >
                 <option value="en">English</option>
@@ -651,34 +657,34 @@ function App() {
                 !role ? <Login setRole={handleSetRole} /> : <Dashboard role={role} />
               } />
               {/* Collection Schedules - under Dashboard */}
-              <Route 
-                path="/schedules" 
-                element={role ? <Scheduling /> : <Navigate to="/" replace />} 
+              <Route
+                path="/schedules"
+                element={role ? <Scheduling /> : <Navigate to="/" replace />}
               />
               {/* Citizen Truck Requests */}
-              <Route 
-                path="/requests" 
-                element={role ? <RequestsManagement /> : <Navigate to="/" replace />} 
+              <Route
+                path="/requests"
+                element={role ? <RequestsManagement /> : <Navigate to="/" replace />}
               />
               {/* Citizen Waste Reports */}
-              <Route 
-                path="/reports" 
-                element={role ? <ReportsManagement /> : <Navigate to="/" replace />} 
+              <Route
+                path="/reports"
+                element={role ? <ReportsManagement /> : <Navigate to="/" replace />}
               />
               {/* News & Announcements */}
-              <Route 
-                path="/news" 
-                element={role ? <NewsManagement /> : <Navigate to="/" replace />} 
+              <Route
+                path="/news"
+                element={role ? <NewsManagement /> : <Navigate to="/" replace />}
               />
               {/* User management - Admin */}
-              <Route 
-                path="/users" 
-                element={role === 'Admin' ? <UserManagement /> : <Navigate to="/" replace />} 
+              <Route
+                path="/users"
+                element={role === 'Admin' ? <UserManagement /> : <Navigate to="/" replace />}
               />
               {/* Live routes */}
-              <Route 
-                path="/routes" 
-                element={role ? <RoutesMap /> : <Navigate to="/" replace />} 
+              <Route
+                path="/routes"
+                element={role ? <RoutesMap /> : <Navigate to="/" replace />}
               />
               {/* Fallback to Dashboard / Login */}
               <Route path="*" element={<Navigate to="/" replace />} />
