@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, authAdminClient } from '../supabaseClient';
 
+// Municipal divisions in Gampaha
 const DIVISIONS = [
   'Gampaha North',
   'Gampaha South',
@@ -11,6 +12,7 @@ const DIVISIONS = [
   'Yakkala'
 ];
 
+// Supported waste categories for collection routes
 const WASTE_TYPES = [
   'Organic Waste',
   'Plastic & Polythene',
@@ -19,17 +21,21 @@ const WASTE_TYPES = [
   'General Waste'
 ];
 
+// Available collection trucks
 const TRUCKS = ['TRK-001', 'TRK-002', 'TRK-003', 'TRK-004'];
 
+// Admin component for managing personnel accounts and assigning collector routes
 const UserManagement = () => {
   const { t } = useTranslation();
+
+  // Personnel state with localStorage fallback (excluding mock records and Admin accounts)
   const [users, setUsers] = useState(() => {
     try {
       const saved = localStorage.getItem('ecomate_users');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.filter(u => 
+          return parsed.filter(u =>
             !u.id?.toString().startsWith('usr-') &&
             u.role?.toLowerCase() !== 'admin' &&
             !u.email?.toLowerCase().includes('admin@')
@@ -45,8 +51,9 @@ const UserManagement = () => {
   const [roleFilter, setRoleFilter] = useState('All'); // All | Collector | Supervisor | Citizen
   const [searchQuery, setSearchQuery] = useState('');
   const [alertBanner, setAlertBanner] = useState(null);
+  const [lastSyncedTime, setLastSyncedTime] = useState(new Date().toLocaleTimeString());
 
-  // Modal 1: Create / Edit User Modal
+  // Modal 1: Create / Edit User modal state
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [userModalMode, setUserModalMode] = useState('create'); // 'create' | 'edit'
   const [editingUserId, setEditingUserId] = useState(null);
@@ -60,7 +67,7 @@ const UserManagement = () => {
     truck_id: 'TRK-001',
   });
 
-  // Modal 2: Assign Task Modal for Collector
+  // Modal 2: Assign Task modal state for Collector
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [selectedCollector, setSelectedCollector] = useState(null);
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
@@ -74,7 +81,7 @@ const UserManagement = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch Users from Supabase (Real database only, mock users and Admin excluded)
+  // Fetch users from Supabase (real database only, mock users and Admin excluded)
   const fetchUsers = async () => {
     setLoading(true);
     try {
@@ -86,14 +93,14 @@ const UserManagement = () => {
       if (error) {
         console.warn('Users fetch note:', error.message);
       } else if (data) {
-        // Exclude admin accounts and any residual mock records
-        const realUsers = data.filter(u => 
+        const realUsers = data.filter(u =>
           u.role?.toLowerCase() !== 'admin' &&
           !u.email?.toLowerCase().includes('admin@') &&
           !u.id?.toString().startsWith('usr-')
         );
         setUsers(realUsers);
         localStorage.setItem('ecomate_users', JSON.stringify(realUsers));
+        setLastSyncedTime(new Date().toLocaleTimeString());
       }
     } catch (err) {
       console.warn('Error fetching users:', err);
@@ -135,7 +142,7 @@ const UserManagement = () => {
     };
   }, []);
 
-  // Compute collector tasks count
+  // Compute schedules assigned to a collector
   const getCollectorTasks = (collector) => {
     if (!collector) return [];
     return schedules.filter(s => {
@@ -145,10 +152,9 @@ const UserManagement = () => {
     });
   };
 
-  // Filtered Users (Admin and mock users are never shown)
+  // Filtered users by role and search query (Admin and mock users excluded)
   const filteredUsers = useMemo(() => {
     return users.filter(u => {
-      // Exclude Admin accounts and mock entries
       if (
         u.role?.toLowerCase() === 'admin' ||
         u.email?.toLowerCase().includes('admin@') ||
@@ -172,7 +178,7 @@ const UserManagement = () => {
     });
   }, [users, roleFilter, searchQuery]);
 
-  // Handle Create or Edit User
+  // Handle Create or Edit user submission
   const handleSaveUser = async (e) => {
     if (e) e.preventDefault();
     if (!userFormData.name.trim() || !userFormData.email.trim()) {
@@ -199,7 +205,7 @@ const UserManagement = () => {
       if (userModalMode === 'create') {
         let authId = null;
 
-        // 1. Try to register user in Supabase Auth (using non-session-persisting admin client)
+        // 1. Register user in Supabase Auth using non-session-persisting admin client
         try {
           const authRes = await authAdminClient.auth.signUp({
             email: emailTrimmed,
@@ -232,7 +238,6 @@ const UserManagement = () => {
         let insertedData = null;
 
         if (existingUser) {
-          // If already in public.users, update the record
           const updateObj = {
             name: payload.name,
             role: payload.role,
@@ -251,7 +256,7 @@ const UserManagement = () => {
           dbError = updateRes.error;
           insertedData = updateRes.data?.[0];
         } else {
-          // New insert - Tier 1: Try full payload
+          // Tier 1: Full payload insert
           const fullPayload = {
             name: payload.name,
             email: payload.email,
@@ -268,7 +273,7 @@ const UserManagement = () => {
           dbError = res.error;
           insertedData = res.data?.[0];
 
-          // Tier 2: Column error fallback (e.g. truck_id, password, or status column not yet added to table)
+          // Tier 2: Column error fallback
           if (dbError && (dbError.code === '42703' || dbError.message?.includes('column') || dbError.code === 'PGRST204')) {
             console.warn('Full payload insert failed with column error. Retrying with core schema payload...', dbError.message);
             const corePayload = {
@@ -285,7 +290,7 @@ const UserManagement = () => {
             insertedData = res.data?.[0];
           }
 
-          // Tier 3: Collector ID unique constraint collision or error fallback
+          // Tier 3: Unique collector_id collision fallback
           if (dbError && (dbError.code === '23505' || dbError.message?.includes('collector_id'))) {
             console.warn('Collector ID error or collision. Retrying with fresh unique ID...', dbError.message);
             const fallbackPayload = {
@@ -300,7 +305,6 @@ const UserManagement = () => {
             insertedData = res.data?.[0];
 
             if (dbError) {
-              // Try completely without collector_id
               const minimalPayload = {
                 name: payload.name,
                 email: payload.email,
@@ -314,7 +318,6 @@ const UserManagement = () => {
           }
         }
 
-        // Check final result
         if (dbError) {
           console.error('Final Supabase insert error:', dbError);
           setAlertBanner({
@@ -325,22 +328,20 @@ const UserManagement = () => {
           return;
         }
 
-        // Successfully inserted to Supabase!
         const record = insertedData || { ...payload, id: `usr-${Date.now()}` };
         const updated = [record, ...users.filter(u => u.email !== emailTrimmed)];
         setUsers(updated);
         localStorage.setItem('ecomate_users', JSON.stringify(updated));
+        setLastSyncedTime(new Date().toLocaleTimeString());
 
         setAlertBanner({
           type: 'success',
           message: `Collector "${payload.name}" successfully created in database! Mobile login ready with email "${payload.email}".`
         });
         setIsUserModalOpen(false);
-
-        // Fetch fresh list from Supabase
         await fetchUsers();
       } else {
-        // Edit Mode
+        // Edit mode
         const updatePayload = {
           name: payload.name,
           role: payload.role,
@@ -387,7 +388,7 @@ const UserManagement = () => {
     }
   };
 
-  // Open Assign Task Modal
+  // Open Assign Task modal for a collector
   const handleOpenAssignModal = (collector) => {
     setSelectedCollector(collector);
     setAssignFormData({
@@ -401,7 +402,7 @@ const UserManagement = () => {
     setIsAssignModalOpen(true);
   };
 
-  // Save Task Assignment to Schedules
+  // Save task assignment to schedules and broadcast notification
   const handleSaveTaskAssignment = async (e) => {
     if (e) e.preventDefault();
     if (!selectedCollector) return;
@@ -427,13 +428,11 @@ const UserManagement = () => {
     }
 
     try {
-      // 1. Insert into schedules table
       let { data, error } = await supabase
         .from('schedules')
         .insert([schedulePayload])
         .select();
 
-      // If failed due to collector_id foreign key constraint, retry without collector_id
       if (error && (error.message?.includes('collector_id') || error.code === '23503')) {
         console.warn('Retrying schedule insert without collector_id foreign key...', error.message);
         delete schedulePayload.collector_id;
@@ -457,7 +456,6 @@ const UserManagement = () => {
       setSchedules(updatedSchedules);
       localStorage.setItem('ecomate_schedules', JSON.stringify(updatedSchedules));
 
-      // 2. Dispatch in-app notification to collector and citizens
       try {
         await supabase.from('notifications').insert([{
           title: `New Route Assigned: ${assignFormData.division}`,
@@ -467,6 +465,7 @@ const UserManagement = () => {
         }]);
       } catch (_) {}
 
+      setLastSyncedTime(new Date().toLocaleTimeString());
       setAlertBanner({
         type: 'success',
         message: `Task successfully assigned to ${selectedCollector.name}! Route will appear live in the Collector's mobile app.`
@@ -481,7 +480,7 @@ const UserManagement = () => {
     }
   };
 
-  // Delete User
+  // Delete user record
   const handleDeleteUser = async (user) => {
     if (!window.confirm(`Are you sure you want to delete user "${user.name}"?`)) return;
 
@@ -494,6 +493,7 @@ const UserManagement = () => {
         const updated = users.filter(u => u.email !== user.email);
         setUsers(updated);
         localStorage.setItem('ecomate_users', JSON.stringify(updated));
+        setLastSyncedTime(new Date().toLocaleTimeString());
         setAlertBanner({ type: 'success', message: `User "${user.name}" deleted from database.` });
         fetchUsers();
       }
@@ -502,9 +502,9 @@ const UserManagement = () => {
     }
   };
 
-  // Collector and personnel statistics (excluding admin and mock records)
-  const realPersonnel = users.filter(u => 
-    u.role?.toLowerCase() !== 'admin' && 
+  // Personnel statistics (excluding admin and mock records)
+  const realPersonnel = users.filter(u =>
+    u.role?.toLowerCase() !== 'admin' &&
     !u.email?.toLowerCase().includes('admin@') &&
     !u.id?.toString().startsWith('usr-')
   );
@@ -513,64 +513,217 @@ const UserManagement = () => {
   const citizenCount = realPersonnel.filter(u => u.role?.toLowerCase() === 'citizen').length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      {/* Alert Banner */}
+    // Root personnel container with Poppins primary font and pairing font families
+    <div
+      className="ecomate-users-wrap"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.35rem',
+        fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif",
+        color: '#0f172a'
+      }}
+    >
+      {/* Theme styles matching Admin Dashboard hero gradient, lime badges, green cards, and dark sync footer */}
+      <style>{`
+        .ecomate-users-wrap,
+        .ecomate-users-wrap button,
+        .ecomate-users-wrap input,
+        .ecomate-users-wrap select,
+        .ecomate-users-wrap span,
+        .ecomate-users-wrap p,
+        .ecomate-users-wrap label,
+        .ecomate-users-wrap th,
+        .ecomate-users-wrap td {
+          font-family: 'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif;
+        }
+        .ecomate-users-heading {
+          font-family: 'Plus Jakarta Sans', 'Poppins', 'Inter', sans-serif;
+        }
+        .ecomate-users-mono {
+          font-family: 'JetBrains Mono', 'Poppins', 'Inter', monospace;
+          font-variant-numeric: tabular-nums;
+        }
+        .ecomate-users-hero {
+          background: linear-gradient(125deg, #061309 0%, #0b2411 45%, #12481a 82%, #196b20 100%);
+          border-radius: 22px;
+          padding: 1.65rem 1.85rem;
+          color: #ffffff;
+          box-shadow: 0 12px 28px rgba(6, 19, 9, 0.14);
+        }
+        .ecomate-users-lime-btn {
+          background: #9ef01a;
+          color: #07190a;
+          border: none;
+          border-radius: 10px;
+          padding: 0.54rem 1rem;
+          font-weight: 700;
+          font-size: 0.83rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-users-lime-btn:hover {
+          background: #8ce00d;
+          transform: translateY(-1px);
+        }
+        .ecomate-users-dark-pill-btn {
+          background: rgba(255, 255, 255, 0.08);
+          color: #f8fafc;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          border-radius: 10px;
+          padding: 0.54rem 0.95rem;
+          font-weight: 600;
+          font-size: 0.83rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-users-dark-pill-btn:hover {
+          background: rgba(255, 255, 255, 0.15);
+        }
+        .ecomate-users-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 18px;
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        }
+        .ecomate-users-green-btn {
+          background: #0d8a2a;
+          color: #ffffff;
+          border: none;
+          border-radius: 10px;
+          padding: 0.48rem 0.9rem;
+          font-weight: 700;
+          font-size: 0.8rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-users-green-btn:hover {
+          background: #097021;
+        }
+        .ecomate-users-outline-btn {
+          background: #ffffff;
+          color: #0f172a;
+          border: 1px solid #cbd5e1;
+          border-radius: 10px;
+          padding: 0.45rem 0.8rem;
+          font-weight: 600;
+          font-size: 0.8rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          transition: all 0.18s ease;
+        }
+        .ecomate-users-outline-btn:hover {
+          background: #f0fdf4;
+          border-color: #16a34a;
+          color: #15803d;
+        }
+        .ecomate-users-sync-box {
+          background: #070b08;
+          color: #ffffff;
+          border-radius: 18px;
+          padding: 1.15rem 1.35rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 0.75rem;
+        }
+      `}</style>
+
+      {/* Alert feedback banner */}
       {alertBanner && (
-        <div style={{
-          padding: '1rem 1.25rem',
-          borderRadius: '12px',
-          backgroundColor: alertBanner.type === 'success' ? '#ecfdf5' : '#fef2f2',
-          border: `1px solid ${alertBanner.type === 'success' ? '#a7f3d0' : '#fecaca'}`,
-          color: alertBanner.type === 'success' ? '#065f46' : '#991b1b',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          fontWeight: 600,
-          fontSize: '0.95rem'
-        }}>
+        <div
+          style={{
+            padding: '0.85rem 1.15rem',
+            borderRadius: '12px',
+            backgroundColor: alertBanner.type === 'success' ? '#f0fdf4' : '#fef2f2',
+            border: `1px solid ${alertBanner.type === 'success' ? '#86efac' : '#fecaca'}`,
+            color: alertBanner.type === 'success' ? '#15803d' : '#991b1b',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontWeight: 600,
+            fontSize: '0.86rem'
+          }}
+        >
           <div>
             <span style={{ marginRight: '8px' }}>{alertBanner.type === 'success' ? '✅' : '⚠️'}</span>
             {alertBanner.message}
           </div>
           <button
+            type="button"
             onClick={() => setAlertBanner(null)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2rem', color: 'inherit' }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.15rem', color: 'inherit' }}
           >
             ✕
           </button>
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="card glass" style={{
-        padding: '1.5rem',
-        background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(209,250,229,0.45) 100%)',
-        border: '1px solid rgba(16,185,129,0.2)'
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+      {/* Dark forest-green hero header matching Admin Dashboard */}
+      <div className="ecomate-users-hero">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '1.25rem'
+          }}
+        >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <span style={{ fontSize: '1.4rem' }}>👥</span>
-              <h2 style={{ margin: 0, fontSize: '1.6rem', color: '#0f172a' }}>
-                {t('manage_users')} & Collector Operations
-              </h2>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '0.28rem 0.78rem',
+                borderRadius: '999px',
+                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                border: '1px solid rgba(158, 240, 26, 0.35)',
+                color: '#a3e635',
+                fontSize: '0.76rem',
+                fontWeight: 600,
+                marginBottom: '0.65rem'
+              }}
+            >
+              <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#9ef01a', display: 'inline-block' }} />
+              <span>Gampaha Municipal Council • Personnel & Fleet</span>
             </div>
-            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+
+            <h2 className="ecomate-users-heading" style={{ margin: 0, fontSize: '1.7rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em' }}>
+              {t('manage_users')} & Collector Operations
+            </h2>
+            <p style={{ margin: '5px 0 0', color: 'rgba(226, 232, 240, 0.82)', fontSize: '0.88rem' }}>
               Create collector accounts with truck assignments, allocate daily collection tasks, and monitor personnel
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <button 
-              className="btn btn-outline" 
+          <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="ecomate-users-dark-pill-btn"
               onClick={() => { fetchUsers(); fetchSchedules(); }}
               disabled={loading}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <span>🔄</span> Refresh
+              <span>🔄</span>
+              <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
             </button>
-            <button 
-              className="btn btn-primary"
+
+            <button
+              type="button"
+              className="ecomate-users-lime-btn"
               onClick={() => {
                 setUserModalMode('create');
                 setUserFormData({
@@ -584,50 +737,78 @@ const UserManagement = () => {
                 });
                 setIsUserModalOpen(true);
               }}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <span>➕</span> Create Collector Account
+              <span>➕</span>
+              <span>Create Collector Account</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-        <div className="card glass" style={{ padding: '1.25rem', borderLeft: '4px solid #10b981' }}>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Personnel</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#0f172a', marginTop: '4px' }}>{realPersonnel.length}</div>
+      {/* KPI summary cards with green icon badges */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '1.1rem' }}>
+        <div className="ecomate-users-card" style={{ padding: '1.2rem 1.3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>Total Personnel</div>
+            <div className="ecomate-users-mono" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', marginTop: '2px' }}>{realPersonnel.length}</div>
+          </div>
+          <div style={{ width: 38, height: 38, borderRadius: '10px', backgroundColor: '#dcfce7', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>👥</div>
         </div>
-        <div className="card glass" style={{ padding: '1.25rem', borderLeft: '4px solid #f59e0b' }}>
-          <div style={{ fontSize: '0.85rem', color: '#b45309', fontWeight: 600 }}>Active Collectors</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#b45309', marginTop: '4px' }}>{collectorCount}</div>
+
+        <div className="ecomate-users-card" style={{ padding: '1.2rem 1.3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>Active Collectors</div>
+            <div className="ecomate-users-mono" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#15803d', marginTop: '2px' }}>{collectorCount}</div>
+          </div>
+          <div style={{ width: 38, height: 38, borderRadius: '10px', backgroundColor: '#dcfce7', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>🚛</div>
         </div>
-        <div className="card glass" style={{ padding: '1.25rem', borderLeft: '4px solid #3b82f6' }}>
-          <div style={{ fontSize: '0.85rem', color: '#1e40af', fontWeight: 600 }}>Supervisors</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1e40af', marginTop: '4px' }}>{supervisorCount}</div>
+
+        <div className="ecomate-users-card" style={{ padding: '1.2rem 1.3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>Supervisors</div>
+            <div className="ecomate-users-mono" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', marginTop: '2px' }}>{supervisorCount}</div>
+          </div>
+          <div style={{ width: 38, height: 38, borderRadius: '10px', backgroundColor: '#dcfce7', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>🛡️</div>
         </div>
-        <div className="card glass" style={{ padding: '1.25rem', borderLeft: '4px solid #8b5cf6' }}>
-          <div style={{ fontSize: '0.85rem', color: '#5b21b6', fontWeight: 600 }}>Registered Citizens</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#5b21b6', marginTop: '4px' }}>{citizenCount}</div>
+
+        <div className="ecomate-users-card" style={{ padding: '1.2rem 1.3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>Registered Citizens</div>
+            <div className="ecomate-users-mono" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', marginTop: '2px' }}>{citizenCount}</div>
+          </div>
+          <div style={{ width: 38, height: 38, borderRadius: '10px', backgroundColor: '#dcfce7', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>🏠</div>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="card glass" style={{ padding: '1rem 1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          {['All', 'Collector', 'Supervisor', 'Citizen'].map(r => (
-            <button
-              key={r}
-              onClick={() => setRoleFilter(r)}
-              className={roleFilter === r ? 'btn btn-primary' : 'btn btn-outline'}
-              style={{ padding: '0.45rem 0.9rem', fontSize: '0.85rem', borderRadius: '20px' }}
-            >
-              {r === 'All' ? 'All Roles' : `${r}s`}
-            </button>
-          ))}
+      {/* Role filter pills and search input card */}
+      <div className="ecomate-users-card" style={{ padding: '1rem 1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+          {['All', 'Collector', 'Supervisor', 'Citizen'].map(r => {
+            const active = roleFilter === r;
+            return (
+              <button
+                type="button"
+                key={r}
+                onClick={() => setRoleFilter(r)}
+                style={{
+                  padding: '0.38rem 0.9rem',
+                  borderRadius: '999px',
+                  border: active ? '1px solid #0d8a2a' : '1px solid #cbd5e1',
+                  backgroundColor: active ? '#0d8a2a' : '#ffffff',
+                  color: active ? '#ffffff' : '#334155',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                {r === 'All' ? 'All Roles' : `${r}s`}
+              </button>
+            );
+          })}
         </div>
 
-        <div style={{ minWidth: '260px' }}>
+        <div style={{ minWidth: '260px', flex: '0 1 320px' }}>
           <input
             type="text"
             placeholder="Search by name, email, phone, badge..."
@@ -635,35 +816,39 @@ const UserManagement = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
               width: '100%',
-              padding: '0.55rem 1rem',
-              borderRadius: '20px',
-              border: '1px solid var(--border)',
-              background: 'white',
-              fontSize: '0.9rem'
+              boxSizing: 'border-box',
+              height: '36px',
+              padding: '0 0.9rem',
+              borderRadius: '999px',
+              border: '1px solid #cbd5e1',
+              backgroundColor: '#ffffff',
+              color: '#0f172a',
+              fontSize: '0.83rem',
+              outline: 'none'
             }}
           />
         </div>
       </div>
 
-      {/* Users & Collectors Table */}
-      <div className="card glass" style={{ padding: '0', overflow: 'hidden' }}>
+      {/* Personnel & collectors table card */}
+      <div className="ecomate-users-card" style={{ padding: 0, overflow: 'hidden' }}>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '850px' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '2px solid var(--border)', color: 'var(--text-muted)', fontSize: '0.85rem', textTransform: 'uppercase' }}>
-                <th style={{ padding: '1rem 1.25rem' }}>Personnel</th>
-                <th style={{ padding: '1rem' }}>Role</th>
-                <th style={{ padding: '1rem' }}>Collector Badge</th>
-                <th style={{ padding: '1rem' }}>Assigned Truck</th>
-                <th style={{ padding: '1rem' }}>Contact Info</th>
-                <th style={{ padding: '1rem' }}>Assigned Tasks</th>
-                <th style={{ padding: '1rem 1.25rem', textAlign: 'right' }}>Actions</th>
+              <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                <th style={{ padding: '0.95rem 1.25rem' }}>Personnel</th>
+                <th style={{ padding: '0.95rem 1rem' }}>Role</th>
+                <th style={{ padding: '0.95rem 1rem' }}>Collector Badge</th>
+                <th style={{ padding: '0.95rem 1rem' }}>Assigned Truck</th>
+                <th style={{ padding: '0.95rem 1rem' }}>Contact Info</th>
+                <th style={{ padding: '0.95rem 1rem' }}>Assigned Tasks</th>
+                <th style={{ padding: '0.95rem 1.25rem', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan="7" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <td colSpan="7" style={{ padding: '3rem', textAlign: 'center', color: '#64748b', fontSize: '0.88rem' }}>
                     No personnel found matching the selected filters.
                   </td>
                 </tr>
@@ -673,150 +858,163 @@ const UserManagement = () => {
                   const isCollector = user.role === 'Collector';
 
                   return (
-                    <tr key={user.id || user.email} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.2s' }}>
+                    <tr key={user.id || user.email} style={{ borderBottom: '1px solid #f1f5f9' }}>
                       {/* Name & Avatar */}
-                      <td style={{ padding: '1rem 1.25rem' }}>
+                      <td style={{ padding: '0.95rem 1.25rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                           <div style={{
-                            width: '40px',
-                            height: '40px',
+                            width: '38px',
+                            height: '38px',
                             borderRadius: '50%',
-                            background: isCollector ? 'linear-gradient(135deg, #10b981, #0d7c4d)' : '#64748b',
-                            color: 'white',
+                            background: isCollector ? 'linear-gradient(135deg, #0d8a2a, #15803d)' : '#f1f5f9',
+                            color: isCollector ? '#ffffff' : '#334155',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             fontWeight: 800,
-                            fontSize: '1rem'
+                            fontSize: '0.92rem',
+                            flexShrink: 0
                           }}>
                             {user.name ? user.name[0].toUpperCase() : 'U'}
                           </div>
                           <div>
-                            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.95rem' }}>
+                            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.9rem' }}>
                               {user.name}
                             </div>
-                            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                            <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
                               {user.email}
                             </div>
                           </div>
                         </div>
                       </td>
 
-                      {/* Role Pill */}
-                      <td style={{ padding: '1rem' }}>
+                      {/* Role pill */}
+                      <td style={{ padding: '0.95rem 1rem' }}>
                         <span style={{
-                          padding: '0.3rem 0.75rem',
+                          padding: '0.24rem 0.7rem',
                           borderRadius: '999px',
-                          fontSize: '0.8rem',
+                          fontSize: '0.75rem',
                           fontWeight: 700,
-                          backgroundColor: user.role === 'Collector' ? '#fef3c7' : user.role === 'Supervisor' ? '#dbeafe' : user.role === 'Admin' ? '#fee2e2' : '#d1fae5',
-                          color: user.role === 'Collector' ? '#92400e' : user.role === 'Supervisor' ? '#1e40af' : user.role === 'Admin' ? '#991b1b' : '#065f46',
+                          backgroundColor: user.role === 'Collector' ? '#fef3c7' : user.role === 'Supervisor' ? '#dcfce7' : '#f1f5f9',
+                          color: user.role === 'Collector' ? '#92400e' : user.role === 'Supervisor' ? '#15803d' : '#334155',
                         }}>
                           {user.role}
                         </span>
                       </td>
 
-                      {/* Collector Badge */}
-                      <td style={{ padding: '1rem' }}>
+                      {/* Collector badge */}
+                      <td style={{ padding: '0.95rem 1rem' }}>
                         {isCollector ? (
-                          <span style={{
-                            padding: '0.25rem 0.6rem',
+                          <span className="ecomate-users-mono" style={{
+                            padding: '0.24rem 0.6rem',
                             borderRadius: '8px',
-                            fontSize: '0.8rem',
+                            fontSize: '0.78rem',
                             fontWeight: 700,
-                            backgroundColor: '#e2e8f0',
+                            backgroundColor: '#f1f5f9',
                             color: '#334155',
                           }}>
                             🏷️ {user.collector_id || 'COL-001'}
                           </span>
                         ) : (
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>—</span>
+                          <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>—</span>
                         )}
                       </td>
 
-                      {/* Assigned Truck */}
-                      <td style={{ padding: '1rem' }}>
+                      {/* Assigned truck */}
+                      <td style={{ padding: '0.95rem 1rem' }}>
                         {isCollector ? (
-                          <span style={{
-                            padding: '0.25rem 0.6rem',
+                          <span className="ecomate-users-mono" style={{
+                            padding: '0.24rem 0.65rem',
                             borderRadius: '8px',
-                            fontSize: '0.8rem',
+                            fontSize: '0.78rem',
                             fontWeight: 700,
-                            backgroundColor: '#ecfdf5',
-                            color: '#065f46',
-                            border: '1px solid #a7f3d0'
+                            backgroundColor: '#f0fdf4',
+                            color: '#15803d',
+                            border: '1px solid #bbf7d0'
                           }}>
                             🚛 {user.truck_id || 'TRK-001'}
                           </span>
                         ) : (
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>—</span>
+                          <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>—</span>
                         )}
                       </td>
 
                       {/* Phone */}
-                      <td style={{ padding: '1rem', fontSize: '0.85rem', color: '#334155' }}>
+                      <td className="ecomate-users-mono" style={{ padding: '0.95rem 1rem', fontSize: '0.82rem', color: '#334155' }}>
                         📞 {user.phone || '07X XXXXXXX'}
                       </td>
 
-                      {/* Tasks count */}
-                      <td style={{ padding: '1rem' }}>
+                      {/* Assigned tasks */}
+                      <td style={{ padding: '0.95rem 1rem' }}>
                         {isCollector ? (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span style={{
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                            <span className="ecomate-users-mono" style={{
                               fontWeight: 800,
-                              color: tasks.length > 0 ? '#10b981' : 'var(--text-muted)',
-                              fontSize: '0.9rem'
+                              color: tasks.length > 0 ? '#0d8a2a' : '#64748b',
+                              fontSize: '0.84rem'
                             }}>
                               {tasks.length} routes
                             </span>
                             {tasks.length > 0 && (
-                              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                              <span style={{ fontSize: '0.76rem', color: '#64748b' }}>
                                 ({tasks[0].division})
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>—</span>
+                          <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>—</span>
                         )}
                       </td>
 
-                      {/* Actions */}
-                      <td style={{ padding: '1rem 1.25rem', textAlign: 'right' }}>
-                        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                      {/* Row actions */}
+                      <td style={{ padding: '0.95rem 1.25rem', textAlign: 'right' }}>
+                        <div style={{ display: 'flex', gap: '0.45rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                           {isCollector && (
                             <button
+                              type="button"
                               onClick={() => handleOpenAssignModal(user)}
-                              className="btn btn-primary"
-                              style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem', borderRadius: '8px' }}
+                              className="ecomate-users-green-btn"
                               title="Assign Route to this Collector"
                             >
-                              📋 Assign Task
+                              <span>📋</span>
+                              <span>Assign Task</span>
                             </button>
                           )}
                           <button
+                            type="button"
                             onClick={() => {
                               setUserModalMode('edit');
                               setEditingUserId(user.id);
                               setUserFormData({
                                 name: user.name || '',
                                 email: user.email || '',
-                                password: user.password || 'col1234',
+                                password: '',
                                 role: user.role || 'Collector',
                                 phone: user.phone || '',
-                                collector_id: user.collector_id || 'COL-001',
+                                collector_id: user.collector_id || `COL-${String(Date.now()).slice(-4)}`,
                                 truck_id: user.truck_id || 'TRK-001',
                               });
                               setIsUserModalOpen(true);
                             }}
-                            className="btn btn-outline"
-                            style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem', borderRadius: '8px' }}
+                            className="ecomate-users-outline-btn"
                           >
-                            ✏️ Edit
+                            <span>✏️</span>
+                            <span>{t('edit')}</span>
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleDeleteUser(user)}
-                            className="btn btn-outline"
-                            style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem', borderRadius: '8px', color: '#ef4444', borderColor: '#ef4444' }}
+                            style={{
+                              padding: '0.42rem 0.7rem',
+                              borderRadius: '10px',
+                              border: '1px solid #fecaca',
+                              backgroundColor: '#fef2f2',
+                              fontSize: '0.8rem',
+                              fontWeight: 700,
+                              color: '#dc2626',
+                              cursor: 'pointer'
+                            }}
+                            title="Delete User"
                           >
                             🗑️
                           </button>
@@ -831,165 +1029,188 @@ const UserManagement = () => {
         </div>
       </div>
 
-      {/* MODAL 1: Create / Edit User Modal */}
+      {/* Dark Supabase live sync footer card matching dashboard bottom card */}
+      <div className="ecomate-users-sync-box">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <span
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: '7px',
+              backgroundColor: '#22c55e',
+              color: '#07190a',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 800,
+              fontSize: '0.85rem'
+            }}
+          >
+            ✓
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#ffffff' }}>
+              Supabase Personnel & Route Sync Active
+            </div>
+            <div style={{ fontSize: '0.78rem', color: 'rgba(203, 213, 225, 0.8)' }}>
+              Collector accounts and assigned routes sync with Supabase and the field mobile app.
+            </div>
+          </div>
+        </div>
+        <div className="ecomate-users-mono" style={{ fontSize: '0.78rem', color: '#a3e635' }}>
+          Last Synced: {lastSyncedTime} • Total: {realPersonnel.length}
+        </div>
+      </div>
+
+      {/* Modal 1: Create or Edit User */}
       {isUserModalOpen && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(15, 23, 42, 0.65)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          padding: '1rem'
-        }}>
-          <div className="card glass" style={{
-            background: 'white',
-            width: '100%',
-            maxWidth: '540px',
-            borderRadius: '20px',
-            padding: '2rem',
-            maxHeight: '90vh',
-            overflowY: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1.4rem' }}>{userFormData.role === 'Collector' ? '🚛' : '👤'}</span>
-                <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#0f172a' }}>
-                  {userModalMode === 'create' ? 'Create Collector / User Account' : 'Edit User Account'}
-                </h3>
-              </div>
-              <button 
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(7, 25, 10, 0.52)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div
+            className="ecomate-users-card"
+            style={{
+              maxWidth: '520px',
+              width: '100%',
+              padding: '1.75rem',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.14)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem' }}>
+              <h3 className="ecomate-users-heading" style={{ margin: 0, fontSize: '1.22rem', fontWeight: 800, color: '#0f172a' }}>
+                {userModalMode === 'create' ? 'Create Personnel / Collector Account' : 'Edit User Account'}
+              </h3>
+              <button
+                type="button"
                 onClick={() => setIsUserModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '1.4rem', cursor: 'pointer', color: '#64748b' }}
+                style={{ background: 'none', border: 'none', fontSize: '1.35rem', cursor: 'pointer', color: '#64748b' }}
               >
-                ✕
+                ×
               </button>
             </div>
 
-            <form onSubmit={handleSaveUser} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <form onSubmit={handleSaveUser} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
-                  Role *
-                </label>
-                <select
-                  value={userFormData.role}
-                  onChange={(e) => setUserFormData({ ...userFormData, role: e.target.value })}
-                  style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
-                >
-                  <option value="Collector">Collector (Mobile Truck Driver)</option>
-                  <option value="Supervisor">Supervisor</option>
-                  <option value="Citizen">Citizen</option>
-                </select>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
                   Full Name *
                 </label>
                 <input
                   type="text"
-                  required
-                  placeholder="e.g. Kamal Perera"
                   value={userFormData.name}
                   onChange={(e) => setUserFormData({ ...userFormData, name: e.target.value })}
-                  style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
-                  Email Address (App Login ID) *
-                </label>
-                <input
-                  type="email"
                   required
-                  disabled={userModalMode === 'edit'}
-                  placeholder="e.g. kamal@ecomate.com"
-                  value={userFormData.email}
-                  onChange={(e) => setUserFormData({ ...userFormData, email: e.target.value })}
-                  style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
+                  placeholder="e.g. Sunil Perera"
+                  style={{ width: '100%', boxSizing: 'border-box', height: '38px', padding: '0 0.85rem', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
                 />
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
-                  Login Password *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. col1234"
-                  value={userFormData.password}
-                  onChange={(e) => setUserFormData({ ...userFormData, password: e.target.value })}
-                  style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
-                />
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>The collector will use this password to sign into the mobile app.</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    value={userFormData.email}
+                    onChange={(e) => setUserFormData({ ...userFormData, email: e.target.value })}
+                    required
+                    disabled={userModalMode === 'edit'}
+                    placeholder="collector@gampaha.lk"
+                    style={{ width: '100%', boxSizing: 'border-box', height: '38px', padding: '0 0.85rem', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', backgroundColor: userModalMode === 'edit' ? '#f8fafc' : '#ffffff' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Role
+                  </label>
+                  <select
+                    value={userFormData.role}
+                    onChange={(e) => setUserFormData({ ...userFormData, role: e.target.value })}
+                    style={{ width: '100%', height: '38px', padding: '0 0.75rem', borderRadius: '10px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', fontSize: '0.85rem' }}
+                  >
+                    <option value="Collector">Collector</option>
+                    <option value="Supervisor">Supervisor</option>
+                    <option value="Citizen">Citizen</option>
+                  </select>
+                </div>
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
-                  Phone Number
-                </label>
-                <input
-                  type="text"
-                  placeholder="07X XXXXXXX"
-                  value={userFormData.phone}
-                  onChange={(e) => setUserFormData({ ...userFormData, phone: e.target.value })}
-                  style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    value={userFormData.phone}
+                    onChange={(e) => setUserFormData({ ...userFormData, phone: e.target.value })}
+                    placeholder="0771234567"
+                    style={{ width: '100%', boxSizing: 'border-box', height: '38px', padding: '0 0.85rem', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                  />
+                </div>
+
+                {userModalMode === 'create' && (
+                  <div>
+                    <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                      Initial Password
+                    </label>
+                    <input
+                      type="text"
+                      value={userFormData.password}
+                      onChange={(e) => setUserFormData({ ...userFormData, password: e.target.value })}
+                      placeholder="col1234"
+                      style={{ width: '100%', boxSizing: 'border-box', height: '38px', padding: '0 0.85rem', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+                )}
               </div>
 
               {userFormData.role === 'Collector' && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', background: '#f8fafc', padding: '1rem', borderRadius: '12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
+                    <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
                       Collector Badge ID
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. COL-003"
                       value={userFormData.collector_id}
                       onChange={(e) => setUserFormData({ ...userFormData, collector_id: e.target.value })}
-                      style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)', background: 'white' }}
+                      style={{ width: '100%', boxSizing: 'border-box', height: '38px', padding: '0 0.85rem', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
+                    <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
                       Assigned Truck
                     </label>
                     <select
                       value={userFormData.truck_id}
                       onChange={(e) => setUserFormData({ ...userFormData, truck_id: e.target.value })}
-                      style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)', background: 'white' }}
+                      style={{ width: '100%', height: '38px', padding: '0 0.75rem', borderRadius: '10px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', fontSize: '0.85rem' }}
                     >
-                      {TRUCKS.map(trk => (
-                        <option key={trk} value={trk}>{trk}</option>
-                      ))}
+                      {TRUCKS.map(tr => <option key={tr} value={tr}>{tr}</option>)}
                     </select>
                   </div>
                 </div>
               )}
 
-              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
-                <button
-                  type="button"
-                  onClick={() => setIsUserModalOpen(false)}
-                  className="btn btn-outline"
-                >
-                  Cancel
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem', marginTop: '0.6rem' }}>
+                <button type="button" className="ecomate-users-outline-btn" onClick={() => setIsUserModalOpen(false)}>
+                  {t('cancel')}
                 </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn btn-primary"
-                >
-                  {isSubmitting ? 'Saving...' : userModalMode === 'create' ? 'Create Account' : 'Save Changes'}
+                <button type="submit" className="ecomate-users-green-btn" disabled={isSubmitting}>
+                  {isSubmitting ? 'Saving...' : userModalMode === 'create' ? 'Create Account' : t('save')}
                 </button>
               </div>
             </form>
@@ -997,171 +1218,123 @@ const UserManagement = () => {
         </div>
       )}
 
-      {/* MODAL 2: Assign Task / Route to Collector Modal */}
+      {/* Modal 2: Assign Collection Route / Task to Collector */}
       {isAssignModalOpen && selectedCollector && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(15, 23, 42, 0.65)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          padding: '1rem'
-        }}>
-          <div className="card glass" style={{
-            background: 'white',
-            width: '100%',
-            maxWidth: '540px',
-            borderRadius: '20px',
-            padding: '2rem',
-            maxHeight: '90vh',
-            overflowY: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1.4rem' }}>📋</span>
-                <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#0f172a' }}>
-                  Assign Collection Task
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(7, 25, 10, 0.52)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div
+            className="ecomate-users-card"
+            style={{
+              maxWidth: '520px',
+              width: '100%',
+              padding: '1.75rem',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.14)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.15rem' }}>
+              <div>
+                <h3 className="ecomate-users-heading" style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0f172a' }}>
+                  Assign Collection Route
                 </h3>
+                <p style={{ margin: '3px 0 0', fontSize: '0.82rem', color: '#15803d', fontWeight: 600 }}>
+                  Collector: {selectedCollector.name} ({selectedCollector.collector_id || 'COL'})
+                </p>
               </div>
-              <button 
+              <button
+                type="button"
                 onClick={() => setIsAssignModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '1.4rem', cursor: 'pointer', color: '#64748b' }}
+                style={{ background: 'none', border: 'none', fontSize: '1.35rem', cursor: 'pointer', color: '#64748b' }}
               >
-                ✕
+                ×
               </button>
             </div>
 
-            {/* Collector Banner */}
-            <div style={{
-              padding: '1rem',
-              borderRadius: '14px',
-              backgroundColor: '#ecfdf5',
-              border: '1px solid #a7f3d0',
-              marginBottom: '1.25rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px'
-            }}>
-              <div style={{
-                width: '44px',
-                height: '44px',
-                borderRadius: '50%',
-                backgroundColor: '#10b981',
-                color: 'white',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 800,
-                fontSize: '1.1rem'
-              }}>
-                {selectedCollector.name ? selectedCollector.name[0].toUpperCase() : 'C'}
-              </div>
-              <div>
-                <div style={{ fontWeight: 800, color: '#065f46', fontSize: '1rem' }}>
-                  {selectedCollector.name}
-                </div>
-                <div style={{ fontSize: '0.8rem', color: '#047857' }}>
-                  Badge: {selectedCollector.collector_id || 'COL-001'} • Default Truck: {selectedCollector.truck_id || 'TRK-001'}
-                </div>
-              </div>
-            </div>
-
-            <form onSubmit={handleSaveTaskAssignment} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
-                  Collection Date *
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={assignFormData.date}
-                  onChange={(e) => setAssignFormData({ ...assignFormData, date: e.target.value })}
-                  style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
-                  Assigned Route / Division *
-                </label>
-                <select
-                  value={assignFormData.division}
-                  onChange={(e) => setAssignFormData({ ...assignFormData, division: e.target.value })}
-                  style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
-                >
-                  {DIVISIONS.map(div => (
-                    <option key={div} value={div}>{div}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <form onSubmit={handleSaveTaskAssignment} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
-                    Assigned Truck *
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Collection Date
+                  </label>
+                  <input
+                    type="date"
+                    value={assignFormData.date}
+                    onChange={(e) => setAssignFormData({ ...assignFormData, date: e.target.value })}
+                    required
+                    style={{ width: '100%', boxSizing: 'border-box', height: '38px', padding: '0 0.75rem', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Municipal Division
                   </label>
                   <select
-                    value={assignFormData.truck}
-                    onChange={(e) => setAssignFormData({ ...assignFormData, truck: e.target.value })}
-                    style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
+                    value={assignFormData.division}
+                    onChange={(e) => setAssignFormData({ ...assignFormData, division: e.target.value })}
+                    style={{ width: '100%', height: '38px', padding: '0 0.75rem', borderRadius: '10px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', fontSize: '0.85rem' }}
                   >
-                    {TRUCKS.map(trk => (
-                      <option key={trk} value={trk}>{trk}</option>
-                    ))}
+                    {DIVISIONS.map(div => <option key={div} value={div}>{div}</option>)}
                   </select>
                 </div>
+              </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
-                    Waste Category *
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Waste Type
                   </label>
                   <select
                     value={assignFormData.waste_type}
                     onChange={(e) => setAssignFormData({ ...assignFormData, waste_type: e.target.value })}
-                    style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
+                    style={{ width: '100%', height: '38px', padding: '0 0.75rem', borderRadius: '10px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', fontSize: '0.85rem' }}
                   >
-                    {WASTE_TYPES.map(wt => (
-                      <option key={wt} value={wt}>{wt}</option>
-                    ))}
+                    {WASTE_TYPES.map(w => <option key={w} value={w}>{w}</option>)}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Truck
+                  </label>
+                  <select
+                    value={assignFormData.truck}
+                    onChange={(e) => setAssignFormData({ ...assignFormData, truck: e.target.value })}
+                    style={{ width: '100%', height: '38px', padding: '0 0.75rem', borderRadius: '10px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', fontSize: '0.85rem' }}
+                  >
+                    {TRUCKS.map(tr => <option key={tr} value={tr}>{tr}</option>)}
                   </select>
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#334155' }}>
-                  Collection Shift Hours
+                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                  Time Slot
                 </label>
-                <select
+                <input
+                  type="text"
                   value={assignFormData.time_slot}
                   onChange={(e) => setAssignFormData({ ...assignFormData, time_slot: e.target.value })}
-                  style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid var(--border)' }}
-                >
-                  <option value="07:30 AM - 10:30 AM">Morning Shift (07:30 AM - 10:30 AM)</option>
-                  <option value="10:30 AM - 01:30 PM">Midday Shift (10:30 AM - 01:30 PM)</option>
-                  <option value="02:00 PM - 05:00 PM">Afternoon Shift (02:00 PM - 05:00 PM)</option>
-                </select>
+                  style={{ width: '100%', boxSizing: 'border-box', height: '38px', padding: '0 0.85rem', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                />
               </div>
 
-              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
-                <button
-                  type="button"
-                  onClick={() => setIsAssignModalOpen(false)}
-                  className="btn btn-outline"
-                >
-                  Cancel
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem', marginTop: '0.6rem' }}>
+                <button type="button" className="ecomate-users-outline-btn" onClick={() => setIsAssignModalOpen(false)}>
+                  {t('cancel')}
                 </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn btn-primary"
-                >
-                  {isSubmitting ? 'Assigning...' : 'Assign Task'}
+                <button type="submit" className="ecomate-users-green-btn" disabled={isSubmitting}>
+                  {isSubmitting ? 'Assigning...' : 'Assign Route'}
                 </button>
               </div>
             </form>
