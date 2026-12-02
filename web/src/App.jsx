@@ -10,12 +10,14 @@ import RequestsManagement from './components/RequestsManagement';
 import ReportsManagement from './components/ReportsManagement';
 import { supabase } from './supabaseClient';
 
-// Clean inline SVG icons for sidebar, header, and login UI
+// Clean inline SVG icons for sidebar, municipal emblem, header, and login UI
 const AppIcons = {
-  leafLogo: () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+  municipalLogo: () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2L4 5.5v6.5c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V5.5L12 2z" />
+      <path d="M8 11h8" />
+      <path d="M12 7v8" />
+      <path d="M9.5 14.5h5" />
     </svg>
   ),
   dashboard: () => (
@@ -166,13 +168,13 @@ const Login = ({ setRole }) => {
           marginBottom: '0.85rem',
           boxShadow: '0 6px 16px rgba(0, 138, 14, 0.25)'
         }}>
-          {AppIcons.leafLogo()}
+          {AppIcons.municipalLogo()}
         </div>
         <h2 style={{ fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif", fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
           {t('login')}
         </h2>
         <p style={{ color: '#6b7280', fontSize: '0.88rem', marginTop: '0.35rem' }}>
-          EcoMate Web Portal • Gampaha Municipal Council
+          Gampaha Municipal Council • SWMS Portal
         </p>
       </div>
       
@@ -451,30 +453,53 @@ function App() {
         {role && (
           <aside className="ecomate-dark-sidebar">
             <div>
-              {/* Brand header */}
-              <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '11px', padding: '0.25rem 0.5rem', marginBottom: '1.75rem' }}>
+              {/* Municipal Council brand header */}
+              <Link
+                to="/"
+                style={{
+                  textDecoration: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '11px',
+                  padding: '0.25rem 0.45rem',
+                  marginBottom: '1.75rem'
+                }}
+              >
                 <div style={{
-                  width: '36px',
-                  height: '36px',
+                  width: '38px',
+                  height: '38px',
                   borderRadius: '10px',
                   backgroundColor: '#008a0e',
                   color: '#ffffff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  flexShrink: 0
+                  flexShrink: 0,
+                  boxShadow: '0 4px 12px rgba(0, 138, 14, 0.28)'
                 }}>
-                  {AppIcons.leafLogo()}
+                  {AppIcons.municipalLogo()}
                 </div>
-                <span style={{
-                  fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif",
-                  color: '#ffffff',
-                  fontSize: '1.35rem',
-                  fontWeight: 800,
-                  letterSpacing: '-0.02em'
-                }}>
-                  EcoMate.
-                </span>
+                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                  <span style={{
+                    fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif",
+                    color: '#ffffff',
+                    fontSize: '0.96rem',
+                    fontWeight: 800,
+                    letterSpacing: '-0.02em',
+                    lineHeight: 1.2
+                  }}>
+                    Municipal Council
+                  </span>
+                  <span style={{
+                    fontSize: '0.7rem',
+                    fontWeight: 600,
+                    color: '#a3e635',
+                    lineHeight: 1.25,
+                    marginTop: '2px'
+                  }}>
+                    Gampaha • SWMS
+                  </span>
+                </div>
               </Link>
 
               {/* Primary sidebar navigation links */}
