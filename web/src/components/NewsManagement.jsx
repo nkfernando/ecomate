@@ -265,7 +265,7 @@ const NewsManagement = () => {
     setTimeout(() => setAlertBanner(null), 4000);
   };
 
-  // Badge and accent style lookup for article tag/category
+  // Badge and full-card colour lookup for article tag/category
   const getTagStyle = (tagName) => {
     const found = TAG_OPTIONS.find((t) => t.label.toLowerCase() === (tagName || '').toLowerCase());
     return found || TAG_OPTIONS[0];
@@ -350,18 +350,15 @@ const NewsManagement = () => {
           border-radius: 18px;
           box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
         }
-        /* Subtle hover elevation for news & notice cards */
+        /* Full-card category-tinted surface with hover elevation */
         .ecomate-news-article-card {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
           border-radius: 18px;
-          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
         .ecomate-news-article-card:hover {
           transform: translateY(-3px);
-          box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
-          border-color: #cbd5e1;
+          box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
         }
         .ecomate-news-green-btn {
           background: #0d8a2a;
@@ -382,7 +379,7 @@ const NewsManagement = () => {
           transform: translateY(-1px);
         }
         .ecomate-news-outline-btn {
-          background: #ffffff;
+          background: rgba(255, 255, 255, 0.9);
           color: #0f172a;
           border: 1px solid #cbd5e1;
           border-radius: 10px;
@@ -396,7 +393,7 @@ const NewsManagement = () => {
           transition: all 0.18s ease;
         }
         .ecomate-news-outline-btn:hover {
-          background: #f0fdf4;
+          background: #ffffff;
           border-color: #16a34a;
           color: #15803d;
         }
@@ -636,8 +633,9 @@ const NewsManagement = () => {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  // Category/tag-matched left accent border
-                  borderLeft: `5px solid ${tagStyle.color}`,
+                  // Full card coloured using the selected tag/category palette
+                  backgroundColor: tagStyle.bg,
+                  border: `1.5px solid ${tagStyle.border}`,
                 }}
               >
                 <div>
@@ -652,19 +650,18 @@ const NewsManagement = () => {
                   >
                     <span
                       style={{
-                        padding: '0.2rem 0.65rem',
+                        padding: '0.22rem 0.7rem',
                         borderRadius: '999px',
                         fontSize: '0.74rem',
-                        fontWeight: 700,
-                        backgroundColor: tagStyle.bg,
-                        color: tagStyle.color,
-                        border: `1px solid ${tagStyle.border}`,
+                        fontWeight: 800,
+                        backgroundColor: tagStyle.color,
+                        color: '#ffffff',
                       }}
                     >
                       {item.tag}
                     </span>
 
-                    <span className="ecomate-news-mono" style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>
+                    <span className="ecomate-news-mono" style={{ fontSize: '0.74rem', color: '#475569', fontWeight: 600 }}>
                       📅 {item.date}
                     </span>
                   </div>
@@ -687,7 +684,7 @@ const NewsManagement = () => {
                   <div
                     style={{
                       fontSize: '0.76rem',
-                      color: '#64748b',
+                      color: '#475569',
                       marginBottom: '0.75rem',
                       display: 'flex',
                       alignItems: 'center',
@@ -705,7 +702,7 @@ const NewsManagement = () => {
                     style={{
                       margin: '0 0 1.2rem',
                       fontSize: '0.86rem',
-                      color: '#475569',
+                      color: '#334155',
                       lineHeight: 1.5,
                       display: '-webkit-box',
                       WebkitLineClamp: 4,
@@ -724,14 +721,14 @@ const NewsManagement = () => {
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     paddingTop: '0.75rem',
-                    borderTop: '1px solid #f1f5f9',
+                    borderTop: `1px solid ${tagStyle.border}`,
                   }}
                 >
                   <span
                     style={{
                       fontSize: '0.75rem',
-                      fontWeight: 600,
-                      color: item.priority === 'Urgent' ? '#dc2626' : '#64748b',
+                      fontWeight: 700,
+                      color: item.priority === 'Urgent' ? '#dc2626' : '#475569',
                     }}
                   >
                     Priority: {item.priority || 'Normal'}
