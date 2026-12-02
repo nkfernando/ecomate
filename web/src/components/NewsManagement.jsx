@@ -445,7 +445,7 @@ const NewsManagement = () => {
               className="ecomate-news-lime-btn"
               onClick={openCreateModal}
             >
-              <span>+</span>
+              <span></span>
               <span>{t('add_news_article')}</span>
             </button>
 
