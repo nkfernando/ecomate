@@ -265,7 +265,7 @@ const NewsManagement = () => {
     setTimeout(() => setAlertBanner(null), 4000);
   };
 
-  // Badge style lookup for article tag
+  // Badge and accent style lookup for article tag/category
   const getTagStyle = (tagName) => {
     const found = TAG_OPTIONS.find((t) => t.label.toLowerCase() === (tagName || '').toLowerCase());
     return found || TAG_OPTIONS[0];
@@ -349,6 +349,19 @@ const NewsManagement = () => {
           border: 1px solid #e2e8f0;
           border-radius: 18px;
           box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        }
+        /* Subtle hover elevation for news & notice cards */
+        .ecomate-news-article-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 18px;
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .ecomate-news-article-card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+          border-color: #cbd5e1;
         }
         .ecomate-news-green-btn {
           background: #0d8a2a;
@@ -445,7 +458,7 @@ const NewsManagement = () => {
               className="ecomate-news-lime-btn"
               onClick={openCreateModal}
             >
-              <span></span>
+              <span>+</span>
               <span>{t('add_news_article')}</span>
             </button>
 
@@ -617,12 +630,13 @@ const NewsManagement = () => {
             return (
               <div
                 key={item.id}
-                className="ecomate-news-card"
+                className="ecomate-news-article-card"
                 style={{
                   padding: '1.25rem',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
+                  // Category/tag-matched left accent border
                   borderLeft: `5px solid ${tagStyle.color}`,
                 }}
               >
@@ -928,7 +942,7 @@ const NewsManagement = () => {
                       marginBottom: '4px',
                     }}
                   >
-                    {t('news_category')}
+                    {t('category')}
                   </label>
                   <select
                     value={formData.category}
@@ -962,7 +976,7 @@ const NewsManagement = () => {
                       marginBottom: '4px',
                     }}
                   >
-                    {t('news_priority')}
+                    Priority
                   </label>
                   <select
                     value={formData.priority}
@@ -985,76 +999,38 @@ const NewsManagement = () => {
                 </div>
               </div>
 
-              {/* Publish date and author inputs */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  gap: '0.75rem',
-                  marginBottom: '1rem',
-                }}
-              >
-                <div>
-                  <label
-                    style={{
-                      fontSize: '0.8rem',
-                      fontWeight: 700,
-                      color: '#334155',
-                      display: 'block',
-                      marginBottom: '4px',
-                    }}
-                  >
-                    {t('published_date')}
-                  </label>
-                  <input
-                    type="date"
-                    value={formData.date}
-                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      boxSizing: 'border-box',
-                      height: '38px',
-                      padding: '0 0.75rem',
-                      borderRadius: '10px',
-                      border: '1px solid #cbd5e1',
-                      fontSize: '0.84rem',
-                      color: '#0f172a',
-                    }}
-                  />
-                </div>
-                <div>
-                  <label
-                    style={{
-                      fontSize: '0.8rem',
-                      fontWeight: 700,
-                      color: '#334155',
-                      display: 'block',
-                      marginBottom: '4px',
-                    }}
-                  >
-                    {t('author')}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.author}
-                    onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                    style={{
-                      width: '100%',
-                      boxSizing: 'border-box',
-                      height: '38px',
-                      padding: '0 0.8rem',
-                      borderRadius: '10px',
-                      border: '1px solid #cbd5e1',
-                      fontSize: '0.84rem',
-                      color: '#0f172a',
-                    }}
-                  />
-                </div>
+              {/* Publish date input */}
+              <div style={{ marginBottom: '1rem' }}>
+                <label
+                  style={{
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    color: '#334155',
+                    display: 'block',
+                    marginBottom: '4px',
+                  }}
+                >
+                  Publish Date
+                </label>
+                <input
+                  type="date"
+                  value={formData.date}
+                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    height: '38px',
+                    padding: '0 0.85rem',
+                    borderRadius: '10px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.85rem',
+                    color: '#0f172a',
+                  }}
+                />
               </div>
 
-              {/* Article content textarea */}
-              <div style={{ marginBottom: '1.4rem' }}>
+              {/* Article description textarea */}
+              <div style={{ marginBottom: '1.25rem' }}>
                 <label
                   style={{
                     fontSize: '0.8rem',
@@ -1068,17 +1044,17 @@ const NewsManagement = () => {
                 </label>
                 <textarea
                   rows={4}
-                  placeholder="Provide full announcement details for residents..."
+                  placeholder="Write full municipal notice or weather alert details..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   required
                   style={{
                     width: '100%',
                     boxSizing: 'border-box',
-                    padding: '0.75rem 0.9rem',
+                    padding: '0.7rem 0.85rem',
                     borderRadius: '10px',
                     border: '1px solid #cbd5e1',
-                    fontSize: '0.86rem',
+                    fontSize: '0.85rem',
                     color: '#0f172a',
                     resize: 'vertical',
                     outline: 'none',
@@ -1086,8 +1062,8 @@ const NewsManagement = () => {
                 />
               </div>
 
-              {/* Modal cancel and publish/save actions */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              {/* Modal action buttons */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
                 <button
                   type="button"
                   className="ecomate-news-outline-btn"
@@ -1104,7 +1080,7 @@ const NewsManagement = () => {
         </div>
       )}
 
-      {/* Delete article confirmation modal */}
+      {/* Delete confirmation modal */}
       {deleteId && (
         <div
           style={{
@@ -1124,33 +1100,39 @@ const NewsManagement = () => {
             style={{
               backgroundColor: '#ffffff',
               borderRadius: '20px',
-              maxWidth: '440px',
+              maxWidth: '400px',
               width: '100%',
-              padding: '1.85rem',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.12)',
+              padding: '1.65rem',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.14)',
+              textAlign: 'center',
             }}
           >
-            <h3 className="ecomate-news-heading" style={{ margin: '0 0 0.75rem', color: '#dc2626', fontSize: '1.2rem', fontWeight: 800 }}>
-              🗑️ Delete News Article
+            <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🗑️</div>
+            <h3 className="ecomate-news-heading" style={{ margin: '0 0 0.4rem', fontSize: '1.15rem', fontWeight: 800, color: '#0f172a' }}>
+              Delete News Article?
             </h3>
-            <p style={{ margin: '0 0 1.4rem', color: '#475569', fontSize: '0.9rem' }}>
-              {t('delete_news_confirm')}
+            <p style={{ margin: '0 0 1.35rem', fontSize: '0.84rem', color: '#64748b' }}>
+              This will remove the announcement from the web portal and local cache.
             </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-              <button type="button" className="ecomate-news-outline-btn" onClick={() => setDeleteId(null)}>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.65rem' }}>
+              <button
+                type="button"
+                className="ecomate-news-outline-btn"
+                onClick={() => setDeleteId(null)}
+              >
                 {t('cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleDeleteArticle}
                 style={{
-                  padding: '0.52rem 1rem',
-                  borderRadius: '10px',
-                  border: 'none',
-                  fontWeight: 700,
-                  fontSize: '0.84rem',
                   backgroundColor: '#dc2626',
                   color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '0.5rem 1.05rem',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
                   cursor: 'pointer',
                 }}
               >
