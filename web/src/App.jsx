@@ -18,8 +18,8 @@ const AppIcons = {
       src={councilLogo}
       alt="Gampaha Municipal Council"
       style={{
-        width: '28px',
-        height: '28px',
+        width: '45px',
+        height: '45px',
         objectFit: 'contain',
         borderRadius: '6px'
       }}
