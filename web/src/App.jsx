@@ -154,7 +154,7 @@ const Login = ({ setRole }) => {
   return (
     <div style={{
       maxWidth: '430px',
-      margin: '60px auto',
+      margin: '48px auto',
       padding: '2.25rem',
       borderRadius: '18px',
       backgroundColor: '#ffffff',
