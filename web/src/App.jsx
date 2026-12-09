@@ -152,7 +152,8 @@ const Login = ({ setRole }) => {
   };
 
   return (
-    <div style={{
+    <div className='ecomate-login-card'
+    style={{
       maxWidth: '430px',
       margin: '48px auto',
       padding: '2.25rem',
@@ -161,7 +162,7 @@ const Login = ({ setRole }) => {
       backdropFilter: 'blur(8px)',
       border: '1px solid rgba(226, 232, 240, 0.9)',
       boxShadow: '0 20px 40px -12px rgba(15, 23, 42, 0.14)',
-      fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif"
+      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
     }}>
       <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
         <div style={{
