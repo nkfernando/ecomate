@@ -254,14 +254,14 @@ const Login = ({ setRole }) => {
             className="ecomate-quick-login-btn"
             onClick={() => handleQuickLogin('Admin')}
           >
-            Admin Access
+            {t('admin_access')}
           </button>
           <button
             type="button"
             className="ecomate-quick-login-btn"
             onClick={() => handleQuickLogin('Supervisor')}
           >
-            Supervisor
+            {t('supervisor')}
           </button>
         </div>
       </div>
