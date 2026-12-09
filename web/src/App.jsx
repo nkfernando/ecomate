@@ -618,7 +618,11 @@ function App() {
         )}
 
         {/* Right content column */}
-        <div className="ecomate-main-area">
+        <div className="ecomate-main-area"
+        style={{
+            position: 'relative',
+            overflow: !role ? 'hidden' : 'visible',
+          }}>
           {/* Top navigation header */}
           <header className="ecomate-top-header">
             <h3 style={{
