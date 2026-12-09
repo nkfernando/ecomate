@@ -246,7 +246,7 @@ const Login = ({ setRole }) => {
       {/* Quick direct login buttons */}
       <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid #e5e7eb', textAlign: 'center' }}>
         <p style={{ fontSize: '0.8rem', color: '#6b7280', marginBottom: '0.75rem', fontWeight: 500 }}>
-          Quick Portal Access:
+          {t('quick_portal_access')}:
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
           <button
