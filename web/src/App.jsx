@@ -631,7 +631,7 @@ function App() {
                 inset: 0,
                 backgroundImage: `url(${loginBg})`,
                 backgroundSize: 'cover',
-                
+                backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
                 opacity: 0.25, 
                 zIndex: 0,
