@@ -159,8 +159,8 @@ const Login = ({ setRole }) => {
       borderRadius: '18px',
       backgroundColor: 'rgba(255, 255, 255, 0.94)',
       backdropFilter: 'blur(8px)',
-      border: '1px solid #e5e7eb',
-      boxShadow: '0 12px 30px -8px rgba(15, 23, 42, 0.08)',
+      border: '1px solid rgba(226, 232, 240, 0.9)',
+      boxShadow: '0 20px 40px -12px rgba(15, 23, 42, 0.14)',
       fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif"
     }}>
       <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
