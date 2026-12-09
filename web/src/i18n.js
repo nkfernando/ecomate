@@ -24,6 +24,12 @@ const resources = {
       "schedules": "Collection Schedules",
       "live_routes": "Live Map & Routes",
       "logout": "Logout",
+
+      "council_portal_subtitle": "Gampaha Municipal Council • SWMS Portal",
+      "quick_portal_access": "Quick Portal Access",
+      "admin_access": "Admin Access",
+      "supervisor": "Supervisor",
+
       // User Management
       "add_new_user": "+ Add New User",
       "name": "Name",
@@ -141,6 +147,12 @@ const resources = {
       "schedules": "එකතු කිරීමේ කාලසටහන්",
       "live_routes": "සජීවී සිතියම සහ මාර්ග",
       "logout": "ඉවත් වන්න",
+
+      "council_portal_subtitle": "ගම්පහ මහ නගර සභාව • SWMS ද්වාරය",
+      "quick_portal_access": "ක්ෂණික ද්වාර ප්‍රවේශය",
+      "admin_access": "පරිපාලක ප්‍රවේශය",
+      "supervisor": "අධීක්ෂක",
+
       // User Management
       "add_new_user": "+ නව පරිශීලකයෙකු එක් කරන්න",
       "name": "නම",
@@ -258,6 +270,12 @@ const resources = {
       "schedules": "சேகரிப்பு அட்டவணைகள்",
       "live_routes": "நேரலை வரைபடம் & வழிகள்",
       "logout": "வெளியேறு",
+
+      "council_portal_subtitle": "கம்பஹா மாநகர சபை • SWMS தளம்",
+      "quick_portal_access": "விரைவு அணுகல்",
+      "admin_access": "நிர்வாகி அணுகல்",
+      "supervisor": "மேற்பார்வையாளர்",
+
       // User Management
       "add_new_user": "+ புதிய பயனரைச் சேர்க்கவும்",
       "name": "பெயர்",

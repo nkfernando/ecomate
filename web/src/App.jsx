@@ -11,6 +11,8 @@ import ReportsManagement from './components/ReportsManagement';
 import { supabase } from './supabaseClient';
 import councilLogo from './assets/lg.png';
 
+import loginBg from './assets/background.jpg';
+
 // Clean inline SVG icons and municipal logo image for sidebar, header, and login UI
 const AppIcons = {
   municipalLogo: () => (
@@ -150,15 +152,17 @@ const Login = ({ setRole }) => {
   };
 
   return (
-    <div style={{
+    <div className='ecomate-login-card'
+    style={{
       maxWidth: '430px',
-      margin: '60px auto',
+      margin: '48px auto',
       padding: '2.25rem',
       borderRadius: '18px',
-      backgroundColor: '#ffffff',
-      border: '1px solid #e5e7eb',
-      boxShadow: '0 12px 30px -8px rgba(15, 23, 42, 0.08)',
-      fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif"
+      backgroundColor: 'rgba(255, 255, 255, 0.94)',
+      backdropFilter: 'blur(8px)',
+      border: '1px solid rgba(226, 232, 240, 0.9)',
+      boxShadow: '0 20px 40px -12px rgba(15, 23, 42, 0.14)',
+      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
     }}>
       <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
         <div style={{
@@ -176,11 +180,11 @@ const Login = ({ setRole }) => {
         }}>
           {AppIcons.municipalLogo()}
         </div>
-        <h2 style={{ fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif", fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+        <h2 style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif", fontSize: '1.7rem', fontWeight: 800, letterSpacing: '-0.025em', color: '#0f172a', margin: 0 }}>
           {t('login')}
         </h2>
         <p style={{ color: '#6b7280', fontSize: '0.88rem', marginTop: '0.35rem' }}>
-          Gampaha Municipal Council • SWMS Portal
+         {t('council_portal_subtitle')} 
         </p>
       </div>
 
@@ -242,7 +246,7 @@ const Login = ({ setRole }) => {
       {/* Quick direct login buttons */}
       <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid #e5e7eb', textAlign: 'center' }}>
         <p style={{ fontSize: '0.8rem', color: '#6b7280', marginBottom: '0.75rem', fontWeight: 500 }}>
-          Quick Portal Access:
+          {t('quick_portal_access')}:
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
           <button
@@ -250,14 +254,14 @@ const Login = ({ setRole }) => {
             className="ecomate-quick-login-btn"
             onClick={() => handleQuickLogin('Admin')}
           >
-            Admin Access
+            {t('admin_access')}
           </button>
           <button
             type="button"
             className="ecomate-quick-login-btn"
             onClick={() => handleQuickLogin('Supervisor')}
           >
-            Supervisor
+            {t('supervisor')}
           </button>
         </div>
       </div>
@@ -299,6 +303,14 @@ function App() {
     <Router>
       {/* Global shell styling with Poppins font family and red logout hover effect */}
       <style>{`
+        .ecomate-login-card,
+        .ecomate-login-card input,
+        .ecomate-login-card button,
+        .ecomate-login-card label,
+        .ecomate-login-card p {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        }
+
         .ecomate-app-shell,
         .ecomate-app-shell button,
         .ecomate-app-shell select,
@@ -616,14 +628,44 @@ function App() {
         )}
 
         {/* Right content column */}
-        <div className="ecomate-main-area">
+        <div className="ecomate-main-area"
+        style={{
+            position: 'relative',
+            overflow: !role ? 'hidden' : 'visible',
+          }}>
+
+            {!role && (
+            <div
+              style={{
+                position: 'fixed',
+                inset: 0,
+                backgroundImage: `url(${loginBg})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat',
+                opacity: 0.25, 
+                zIndex: 0,
+                pointerEvents: 'none',
+              }}
+            />
+          )}
+
           {/* Top navigation header */}
-          <header className="ecomate-top-header">
+          <header className="ecomate-top-header"
+            style={{
+              position: 'sticky',
+              zIndex: 20,
+              backgroundColor: role ? '#ffffff' : 'transparent',
+              borderBottom: role ? '1px solid #e5e7eb' : 'none',
+              backdropFilter: 'none',
+            }}
+            >
             <h3 style={{
               margin: 0,
-              fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
               fontSize: '1.15rem',
               fontWeight: 800,
+              letterSpacing: '-0.02em',
               color: '#0f172a'
             }}>
               {role ? (role === 'Admin' ? t('admin_dashboard') : t('supervisor_dashboard')) : t('welcome')}
@@ -650,7 +692,8 @@ function App() {
           </header>
 
           {/* Active route view container */}
-          <main className="ecomate-page-body">
+          <main className="ecomate-page-body" 
+          style={{ position: 'relative', zIndex: 1 }}>
             <Routes>
               {/* When logged in, / directs to Dashboard */}
               <Route path="/" element={
