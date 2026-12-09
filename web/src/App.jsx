@@ -623,6 +623,23 @@ function App() {
             position: 'relative',
             overflow: !role ? 'hidden' : 'visible',
           }}>
+
+            {!role && (
+            <div
+              style={{
+                position: 'fixed',
+                inset: 0,
+                backgroundImage: `url(${loginBg})`,
+                backgroundSize: 'cover',
+                
+                backgroundRepeat: 'no-repeat',
+                opacity: 0.25, 
+                zIndex: 0,
+                pointerEvents: 'none',
+              }}
+            />
+          )}
+
           {/* Top navigation header */}
           <header className="ecomate-top-header">
             <h3 style={{
