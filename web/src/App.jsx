@@ -11,6 +11,8 @@ import ReportsManagement from './components/ReportsManagement';
 import { supabase } from './supabaseClient';
 import councilLogo from './assets/lg.png';
 
+import loginBg from './assets/background.jpg';
+
 // Clean inline SVG icons and municipal logo image for sidebar, header, and login UI
 const AppIcons = {
   municipalLogo: () => (
