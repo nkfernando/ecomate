@@ -184,7 +184,7 @@ const Login = ({ setRole }) => {
           {t('login')}
         </h2>
         <p style={{ color: '#6b7280', fontSize: '0.88rem', marginTop: '0.35rem' }}>
-          Gampaha Municipal Council • SWMS Portal
+         {t('council_portal_subtitle')} 
         </p>
       </div>
 
