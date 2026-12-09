@@ -680,7 +680,8 @@ function App() {
           </header>
 
           {/* Active route view container */}
-          <main className="ecomate-page-body">
+          <main className="ecomate-page-body" 
+          style={{ position: 'relative', zIndex: 1 }}>
             <Routes>
               {/* When logged in, / directs to Dashboard */}
               <Route path="/" element={
