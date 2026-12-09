@@ -641,7 +641,11 @@ function App() {
           )}
 
           {/* Top navigation header */}
-          <header className="ecomate-top-header">
+          <header className="ecomate-top-header"
+            style={{
+              position: 'sticky',
+            }}
+            >
             <h3 style={{
               margin: 0,
               fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif",
