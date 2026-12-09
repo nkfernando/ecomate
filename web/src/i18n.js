@@ -270,6 +270,12 @@ const resources = {
       "schedules": "சேகரிப்பு அட்டவணைகள்",
       "live_routes": "நேரலை வரைபடம் & வழிகள்",
       "logout": "வெளியேறு",
+
+      "council_portal_subtitle": "கம்பஹா மாநகர சபை • SWMS தளம்",
+      "quick_portal_access": "விரைவு அணுகல்",
+      "admin_access": "நிர்வாகி அணுகல்",
+      "supervisor": "மேற்பார்வையாளர்",
+
       // User Management
       "add_new_user": "+ புதிய பயனரைச் சேர்க்கவும்",
       "name": "பெயர்",
