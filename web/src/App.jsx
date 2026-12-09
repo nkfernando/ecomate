@@ -661,9 +661,10 @@ function App() {
             >
             <h3 style={{
               margin: 0,
-              fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
               fontSize: '1.15rem',
               fontWeight: 800,
+              letterSpacing: '-0.02em',
               color: '#0f172a'
             }}>
               {role ? (role === 'Admin' ? t('admin_dashboard') : t('supervisor_dashboard')) : t('welcome')}
