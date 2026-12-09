@@ -147,6 +147,12 @@ const resources = {
       "schedules": "එකතු කිරීමේ කාලසටහන්",
       "live_routes": "සජීවී සිතියම සහ මාර්ග",
       "logout": "ඉවත් වන්න",
+
+      "council_portal_subtitle": "ගම්පහ මහ නගර සභාව • SWMS ද්වාරය",
+      "quick_portal_access": "ක්ෂණික ද්වාර ප්‍රවේශය",
+      "admin_access": "පරිපාලක ප්‍රවේශය",
+      "supervisor": "අධීක්ෂක",
+
       // User Management
       "add_new_user": "+ නව පරිශීලකයෙකු එක් කරන්න",
       "name": "නම",
