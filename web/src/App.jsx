@@ -180,7 +180,7 @@ const Login = ({ setRole }) => {
         }}>
           {AppIcons.municipalLogo()}
         </div>
-        <h2 style={{ fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif", fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+        <h2 style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif", fontSize: '1.7rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
           {t('login')}
         </h2>
         <p style={{ color: '#6b7280', fontSize: '0.88rem', marginTop: '0.35rem' }}>
