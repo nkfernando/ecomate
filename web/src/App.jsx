@@ -645,6 +645,8 @@ function App() {
             style={{
               position: 'sticky',
               zIndex: 20,
+              backgroundColor: !role ? 'rgba(255, 255, 255, 0.85)' : '#ffffff',
+              
             }}
             >
             <h3 style={{
