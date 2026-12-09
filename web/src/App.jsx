@@ -158,6 +158,7 @@ const Login = ({ setRole }) => {
       padding: '2.25rem',
       borderRadius: '18px',
       backgroundColor: 'rgba(255, 255, 255, 0.94)',
+      backdropFilter: 'blur(8px)',
       border: '1px solid #e5e7eb',
       boxShadow: '0 12px 30px -8px rgba(15, 23, 42, 0.08)',
       fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif"
