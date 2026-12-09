@@ -24,6 +24,12 @@ const resources = {
       "schedules": "Collection Schedules",
       "live_routes": "Live Map & Routes",
       "logout": "Logout",
+
+      "council_portal_subtitle": "Gampaha Municipal Council • SWMS Portal",
+      "quick_portal_access": "Quick Portal Access",
+      "admin_access": "Admin Access",
+      "supervisor": "Supervisor",
+
       // User Management
       "add_new_user": "+ Add New User",
       "name": "Name",
