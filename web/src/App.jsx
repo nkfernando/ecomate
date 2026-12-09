@@ -644,6 +644,7 @@ function App() {
           <header className="ecomate-top-header"
             style={{
               position: 'sticky',
+              zIndex: 20,
             }}
             >
             <h3 style={{
