@@ -303,6 +303,14 @@ function App() {
     <Router>
       {/* Global shell styling with Poppins font family and red logout hover effect */}
       <style>{`
+        .ecomate-login-card,
+        .ecomate-login-card input,
+        .ecomate-login-card button,
+        .ecomate-login-card label,
+        .ecomate-login-card p {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        }
+
         .ecomate-app-shell,
         .ecomate-app-shell button,
         .ecomate-app-shell select,
