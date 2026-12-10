@@ -1,0 +1,27 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Dependencies
+node_modules/
+
+# Build output
+web/dist/
+mobile/build/
+
+# Logs
+*.log
+
+# IDE files
+.vscode/
+.idea/
+
+# Flutter/Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
