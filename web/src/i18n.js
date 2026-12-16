@@ -22,6 +22,8 @@ const resources = {
       "or_login_with": "or sign in with email & password",
       "manage_users": "Manage Users",
       "schedules": "Collection Schedules",
+      "truck_requests": "Truck Requests",
+      "waste_reports": "Waste Reports",
       "live_routes": "Live Map & Routes",
       "logout": "Logout",
 
@@ -145,6 +147,8 @@ const resources = {
       "or_login_with": "හෝ විද්‍යුත් තැපෑල සහ මුරපදය මඟින් ඇතුල් වන්න",
       "manage_users": "පරිශීලකයින් කළමනාකරණය",
       "schedules": "එකතු කිරීමේ කාලසටහන්",
+      "truck_requests": "ට්‍රක් රථ ඉල්ලීම්",
+      "waste_reports": "කසළ පැමිණිලි",
       "live_routes": "සජීවී සිතියම සහ මාර්ග",
       "logout": "ඉවත් වන්න",
 
@@ -268,6 +272,8 @@ const resources = {
       "or_login_with": "அல்லது மின்னஞ்சல் மூலம் உள்நுழையவும்",
       "manage_users": "பயனர்களை நிர்வகி",
       "schedules": "சேகரிப்பு அட்டவணைகள்",
+      "truck_requests": "லாரி கோரிக்கைகள்",
+      "waste_reports": "கழிவு புகார்கள்",
       "live_routes": "நேரலை வரைபடம் & வழிகள்",
       "logout": "வெளியேறு",
 
