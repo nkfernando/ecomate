@@ -588,7 +588,7 @@ function App() {
                     className={({ isActive }) => `ecomate-sidebar-link ${isActive ? 'active' : ''}`}
                   >
                     {AppIcons.truck()}
-                    <span>Truck Requests</span>
+                    <span>{t('truck_requests')}</span>
                   </NavLink>
                 </li>
 
@@ -599,7 +599,7 @@ function App() {
                     className={({ isActive }) => `ecomate-sidebar-link ${isActive ? 'active' : ''}`}
                   >
                     {AppIcons.alert()}
-                    <span>Waste Reports</span>
+                    <span>{t('waste_reports')}</span>
                   </NavLink>
                 </li>
 
