@@ -182,7 +182,7 @@ const RequestsManagement = () => {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '1.35rem',
+        gap: '1.4rem', // [Tweak 1] Container vertical gap polish
         fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif",
         color: '#0f172a'
       }}
@@ -209,9 +209,9 @@ const RequestsManagement = () => {
         .ecomate-req-hero {
           background: linear-gradient(125deg, #061309 0%, #0b2411 45%, #12481a 82%, #196b20 100%);
           border-radius: 22px;
-          padding: 1.65rem 1.85rem;
+          padding: 1.7rem 1.9rem; // [Tweak 2] Hero padding polish
           color: #ffffff;
-          box-shadow: 0 12px 28px rgba(6, 19, 9, 0.14);
+          box-shadow: 0 14px 30px rgba(6, 19, 9, 0.16); // [Tweak 3] Hero shadow depth polish
         }
         .ecomate-req-lime-btn {
           background: #9ef01a;
@@ -236,7 +236,7 @@ const RequestsManagement = () => {
           color: #f8fafc;
           border: 1px solid rgba(255, 255, 255, 0.16);
           border-radius: 10px;
-          padding: 0.54rem 0.95rem;
+          padding: 0.56rem 1rem; // [Tweak 4] Refresh button spacing polish
           font-weight: 600;
           font-size: 0.83rem;
           cursor: pointer;
@@ -247,6 +247,7 @@ const RequestsManagement = () => {
         }
         .ecomate-req-dark-pill-btn:hover:not(:disabled) {
           background: rgba(255, 255, 255, 0.15);
+          border-color: rgba(158, 240, 26, 0.35); // [Tweak 5] Refresh hover border accent
         }
         .ecomate-req-dark-pill-btn:hover:not(:disabled) .ecomate-req-refresh-icon {
           transform: rotate(90deg);
@@ -259,14 +260,28 @@ const RequestsManagement = () => {
           display: inline-block;
           transition: transform 0.3s ease;
         }
+        .ecomate-req-alert-close {
+          background: none;
+          border: none;
+          cursor: pointer;
+          font-weight: 700;
+          color: inherit;
+          font-size: 1rem;
+          border-radius: 6px;
+          padding: 2px 6px;
+          transition: background-color 0.15s ease; // [Tweak 6] Alert close button transition
+        }
+        .ecomate-req-alert-close:hover {
+          background-color: rgba(15, 23, 42, 0.08);
+        }
         .ecomate-req-card {
           background: #ffffff;
           border: 1px solid #e2e8f0;
           border-radius: 18px;
-          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+          box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035); // [Tweak 7] Card shadow polish
         }
         .ecomate-req-filter-pill {
-          padding: 0.44rem 0.95rem;
+          padding: 0.45rem 0.96rem;
           font-size: 0.82rem;
           font-weight: 600;
           border-radius: 999px;
@@ -275,11 +290,12 @@ const RequestsManagement = () => {
         }
         .ecomate-req-filter-pill:hover {
           border-color: #0d8a2a;
+          transform: translateY(-1px); // [Tweak 8] Filter pill lift polish
         }
         .ecomate-req-item-card {
           background-color: #ffffff;
           border-radius: 14px;
-          padding: 1.25rem;
+          padding: 1.28rem; // [Tweak 9] Request item card padding polish
           border: 1px solid #e2e8f0;
           box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
           display: flex;
@@ -289,11 +305,11 @@ const RequestsManagement = () => {
         }
         .ecomate-req-item-card:hover {
           transform: translateY(-1px);
-          box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+          box-shadow: 0 8px 22px rgba(15, 23, 42, 0.065); // [Tweak 10] Request item hover shadow
           border-color: #cbd5e1;
         }
         .ecomate-req-choice-btn {
-          padding: 0.75rem;
+          padding: 0.78rem; // [Tweak 11] Modal choice button padding
           border-radius: 12px;
           font-weight: 700;
           cursor: pointer;
@@ -303,24 +319,38 @@ const RequestsManagement = () => {
         .ecomate-req-choice-btn:hover {
           transform: translateY(-1px);
         }
+        .ecomate-req-modal-close {
+          background: none;
+          border: none;
+          font-size: 1.2rem;
+          cursor: pointer;
+          color: #64748b;
+          border-radius: 8px;
+          padding: 2px 7px;
+          transition: background-color 0.15s ease, color 0.15s ease; // [Tweak 12] Modal close button polish
+        }
+        .ecomate-req-modal-close:hover {
+          background-color: #f1f5f9;
+          color: #0f172a;
+        }
         .ecomate-req-stat-card {
           background: #ffffff;
           border: 1px solid #e2e8f0;
           border-radius: 16px;
-          padding: 1.2rem 1.3rem;
+          padding: 1.22rem 1.32rem;
           box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
           transition: all 0.18s ease;
         }
         .ecomate-req-stat-card:hover {
           border-color: #bbf7d0;
-          transform: translateY(-1px);
+          transform: translateY(-2px); // [Tweak 13] KPI stat card hover lift
         }
         .ecomate-req-green-btn {
           background: #0d8a2a;
           color: #ffffff;
           border: none;
           border-radius: 10px;
-          padding: 0.52rem 0.95rem;
+          padding: 0.54rem 0.98rem;
           font-weight: 700;
           font-size: 0.82rem;
           cursor: pointer;
@@ -338,7 +368,7 @@ const RequestsManagement = () => {
           color: #0f172a;
           border: 1px solid #cbd5e1;
           border-radius: 10px;
-          padding: 0.46rem 0.85rem;
+          padding: 0.48rem 0.88rem;
           font-weight: 600;
           font-size: 0.82rem;
           cursor: pointer;
@@ -356,7 +386,7 @@ const RequestsManagement = () => {
           width: 100%;
           box-sizing: border-box;
           height: 38px;
-          padding-left: 2.1rem;
+          padding-left: 2.15rem; // [Tweak 14] Search input left icon clearance
           padding-right: 2rem;
           border-radius: 10px;
           border: 1px solid #cbd5e1;
@@ -368,13 +398,13 @@ const RequestsManagement = () => {
         }
         .ecomate-req-search-input:focus {
           border-color: #0d8a2a;
-          box-shadow: 0 0 0 3px rgba(13, 138, 42, 0.14);
+          box-shadow: 0 0 0 3px rgba(13, 138, 42, 0.15); // [Tweak 15] Focus ring subtle polish
         }
         .ecomate-req-sync-box {
           background: #070b08;
           color: #ffffff;
           border-radius: 18px;
-          padding: 1.15rem 1.35rem;
+          padding: 1.18rem 1.38rem; // [Tweak 16] Sync footer padding polish
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -386,7 +416,7 @@ const RequestsManagement = () => {
       {/* Alert feedback banner */}
       {alertBanner && (
         <div style={{
-          padding: '0.8rem 1.15rem',
+          padding: '0.82rem 1.18rem',
           borderRadius: '12px',
           backgroundColor: alertBanner.type === 'success' ? '#f0fdf4' : '#fef2f2',
           color: alertBanner.type === 'success' ? '#15803d' : '#991b1b',
@@ -400,8 +430,8 @@ const RequestsManagement = () => {
           <span>{alertBanner.text}</span>
           <button
             type="button"
+            className="ecomate-req-alert-close"
             onClick={() => setAlertBanner(null)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, color: 'inherit', fontSize: '1rem' }}
           >
             ✕
           </button>
@@ -416,7 +446,7 @@ const RequestsManagement = () => {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '7px',
-              padding: '0.28rem 0.78rem',
+              padding: '0.28rem 0.8rem', // [Tweak 17] Hero tag horizontal padding polish
               borderRadius: '999px',
               backgroundColor: 'rgba(255, 255, 255, 0.08)',
               border: '1px solid rgba(158, 240, 26, 0.35)',
@@ -429,10 +459,10 @@ const RequestsManagement = () => {
               <span>Gampaha Municipal Council • Dispatch Requests</span>
             </div>
 
-            <h2 className="ecomate-req-heading" style={{ margin: 0, fontSize: '1.7rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em' }}>
+            <h2 className="ecomate-req-heading" style={{ margin: 0, fontSize: '1.72rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em' }}>
               Citizen Waste Truck Requests
             </h2>
-            <p style={{ margin: '5px 0 0', color: 'rgba(226, 232, 240, 0.82)', fontSize: '0.88rem' }}>
+            <p style={{ margin: '6px 0 0', color: 'rgba(226, 232, 240, 0.84)', fontSize: '0.88rem' }}> {/* [Tweak 18] Subtitle contrast & top margin */}
               Review, approve, or reject special waste collection truck requests submitted by citizens for events & cleanups
             </p>
           </div>
@@ -455,7 +485,7 @@ const RequestsManagement = () => {
       </div>
 
       {/* KPI statistics cards row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.05rem' }}> {/* [Tweak 19] KPI grid gap polish */}
         <div className="ecomate-req-stat-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontFamily: "'Inter', 'Poppins', sans-serif", fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>Total Requests</span>
@@ -490,7 +520,7 @@ const RequestsManagement = () => {
       </div>
 
       {/* Filter pills and search bar card */}
-      <div className="ecomate-req-card" style={{ padding: '1rem 1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+      <div className="ecomate-req-card" style={{ padding: '1.05rem 1.28rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           {['All', 'Pending', 'Approved', 'Rejected'].map(st => {
             const isActive = filterStatus === st;
@@ -578,7 +608,7 @@ const RequestsManagement = () => {
       </div>
 
       {/* Requests list card */}
-      <div className="ecomate-req-card" style={{ padding: '1.35rem' }}>
+      <div className="ecomate-req-card" style={{ padding: '1.38rem' }}>
         {loading ? (
           <div style={{ textAlign: 'center', padding: '3rem', color: '#64748b' }}>
             <div style={{ fontSize: '1.8rem', marginBottom: '8px' }}>⏳</div>
@@ -645,7 +675,7 @@ const RequestsManagement = () => {
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{
-                        padding: '0.28rem 0.75rem',
+                        padding: '0.3rem 0.78rem', // [Tweak 20] Status badge horizontal padding polish
                         borderRadius: '999px',
                         backgroundColor: badge.bg,
                         color: badge.color,
@@ -776,8 +806,8 @@ const RequestsManagement = () => {
               </h3>
               <button
                 type="button"
+                className="ecomate-req-modal-close"
                 onClick={() => setSelectedRequest(null)}
-                style={{ background: 'none', border: 'none', fontSize: '1.2rem', cursor: 'pointer', color: '#64748b' }}
               >
                 ✕
               </button>
