@@ -245,8 +245,19 @@ const RequestsManagement = () => {
           gap: 6px;
           transition: all 0.18s ease;
         }
-        .ecomate-req-dark-pill-btn:hover {
+        .ecomate-req-dark-pill-btn:hover:not(:disabled) {
           background: rgba(255, 255, 255, 0.15);
+        }
+        .ecomate-req-dark-pill-btn:hover:not(:disabled) .ecomate-req-refresh-icon {
+          transform: rotate(90deg);
+        }
+        .ecomate-req-dark-pill-btn:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
+        }
+        .ecomate-req-refresh-icon {
+          display: inline-block;
+          transition: transform 0.3s ease;
         }
         .ecomate-req-card {
           background: #ffffff;
@@ -432,7 +443,12 @@ const RequestsManagement = () => {
             onClick={fetchRequests}
             disabled={loading}
           >
-            <span style={{ display: 'inline-block', transform: loading ? 'rotate(360deg)' : 'none', transition: 'transform 0.5s ease' }}>🔄</span>
+            <span
+              className="ecomate-req-refresh-icon"
+              style={{ transform: loading ? 'rotate(360deg)' : undefined }}
+            >
+              🔄
+            </span>
             <span>{loading ? 'Refreshing...' : 'Refresh Requests'}</span>
           </button>
         </div>
