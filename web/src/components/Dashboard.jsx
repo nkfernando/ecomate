@@ -429,7 +429,7 @@ const Dashboard = ({ role }) => {
               fontSize: '0.75rem',
               fontWeight: 700
             }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#16a34a' }} />
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#ee1f1f' }} />
               Live
             </span>
           </div>
