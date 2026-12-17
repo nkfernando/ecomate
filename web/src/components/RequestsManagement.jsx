@@ -334,7 +334,7 @@ const RequestsManagement = () => {
           color: #0f172a;
         }
         .ecomate-req-stat-card {
-          background: #ffffff;
+          background: #faef593c;
           border: 1px solid #e2e8f0;
           border-radius: 16px;
           padding: 1.22rem 1.32rem;
