@@ -6,7 +6,7 @@ const resources = {
     translation: {
       "welcome": "Welcome to EcoMate",
       "login": "Login",
-      "login_as_admin": "Login as Admin/Supervisor",
+      
       "email": "Email",
       "password": "Password",
       "logging_in": "Logging in...",
@@ -131,7 +131,7 @@ const resources = {
     translation: {
       "welcome": "EcoMate වෙත සාදරයෙන් පිළිගනිමු",
       "login": "ඇතුල් වන්න",
-      "login_as_admin": "පරිපාලක / අධීක්ෂක ලෙස ඇතුල් වන්න",
+      
       "email": "විද්‍යුත් තැපෑල",
       "password": "මුරපදය",
       "logging_in": "ඇතුල් වෙමින් පවතී...",
@@ -256,7 +256,7 @@ const resources = {
     translation: {
       "welcome": "EcoMate க்கு நல்வரவு",
       "login": "உள்நுழைக",
-      "login_as_admin": "நிர்வாகி / மேற்பார்வையாளராக உள்நுழைக",
+      
       "email": "மின்னஞ்சல்",
       "password": "கடவுச்சொல்",
       "logging_in": "உள்நுழைகிறது...",
