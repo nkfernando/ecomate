@@ -303,6 +303,24 @@ const RequestsManagement = () => {
           border-color: #16a34a;
           color: #15803d;
         }
+        .ecomate-req-search-input {
+          width: 100%;
+          box-sizing: border-box;
+          height: 38px;
+          padding-left: 2.1rem;
+          padding-right: 2rem;
+          border-radius: 10px;
+          border: 1px solid #cbd5e1;
+          background-color: #ffffff;
+          color: #0f172a;
+          font-size: 0.83rem;
+          outline: none;
+          transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .ecomate-req-search-input:focus {
+          border-color: #0d8a2a;
+          box-shadow: 0 0 0 3px rgba(13, 138, 42, 0.14);
+        }
         .ecomate-req-sync-box {
           background: #070b08;
           color: #ffffff;
@@ -464,24 +482,33 @@ const RequestsManagement = () => {
         <div style={{ position: 'relative', minWidth: '260px' }}>
           <input
             type="text"
+            className="ecomate-req-search-input"
             placeholder="Search title, citizen, address..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              height: '38px',
-              paddingLeft: '2.1rem',
-              paddingRight: '0.85rem',
-              borderRadius: '10px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#ffffff',
-              color: '#0f172a',
-              fontSize: '0.83rem',
-              outline: 'none'
-            }}
           />
           <span style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', opacity: 0.55, fontSize: '0.85rem' }}>🔍</span>
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              style={{
+                position: 'absolute',
+                right: '8px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                color: '#64748b',
+                cursor: 'pointer',
+                fontSize: '0.85rem',
+                padding: '2px 4px'
+              }}
+            >
+              ✕
+            </button>
+          )}
         </div>
       </div>
 
