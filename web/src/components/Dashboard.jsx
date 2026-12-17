@@ -756,7 +756,7 @@ const Dashboard = ({ role }) => {
                     borderRadius: '999px',
                     fontSize: '0.75rem',
                     fontWeight: 700,
-                    backgroundColor: '#dcfce7',
+                    backgroundColor: '#098f67',
                     color: '#15803d'
                   }}>
                     {sch.status}
