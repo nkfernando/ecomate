@@ -212,7 +212,7 @@ const Dashboard = ({ role }) => {
           border: 1px solid #e5e7eb;
           border-radius: 16px;
           transition: all 0.2s ease;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+          box-shadow: 0 1px 3px rgba(200, 26, 26, 0.02);
         }
         .ecomate-stat-card:hover {
           transform: translateY(-2px);
