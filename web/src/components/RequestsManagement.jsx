@@ -254,6 +254,33 @@ const RequestsManagement = () => {
           border-radius: 18px;
           box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
         }
+        .ecomate-req-item-card {
+          background-color: #ffffff;
+          border-radius: 14px;
+          padding: 1.25rem;
+          border: 1px solid #e2e8f0;
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+          display: flex;
+          flex-direction: column;
+          gap: 0.85rem;
+          transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .ecomate-req-item-card:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+          border-color: #cbd5e1;
+        }
+        .ecomate-req-choice-btn {
+          padding: 0.75rem;
+          border-radius: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          font-size: 0.9rem;
+          transition: all 0.16s ease;
+        }
+        .ecomate-req-choice-btn:hover {
+          transform: translateY(-1px);
+        }
         .ecomate-req-stat-card {
           background: #ffffff;
           border: 1px solid #e2e8f0;
@@ -559,16 +586,9 @@ const RequestsManagement = () => {
               return (
                 <div
                   key={req.id}
+                  className="ecomate-req-item-card"
                   style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '14px',
-                    padding: '1.25rem',
-                    border: '1px solid #e2e8f0',
-                    borderLeft: isPending ? '4px solid #f59e0b' : '1px solid #e2e8f0',
-                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.85rem'
+                    borderLeft: isPending ? '4px solid #f59e0b' : '1px solid #e2e8f0'
                   }}
                 >
                   {/* Request header, date, status badge, and review button */}
@@ -751,6 +771,7 @@ const RequestsManagement = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                   <button
                     type="button"
+                    className="ecomate-req-choice-btn"
                     onClick={() => {
                       setAdminDecision('Approved');
                       if (!customMessage || customMessage.includes('cannot')) {
@@ -758,20 +779,16 @@ const RequestsManagement = () => {
                       }
                     }}
                     style={{
-                      padding: '0.75rem',
-                      borderRadius: '12px',
                       border: adminDecision === 'Approved' ? '2px solid #0d8a2a' : '1px solid #cbd5e1',
                       backgroundColor: adminDecision === 'Approved' ? '#f0fdf4' : '#ffffff',
-                      color: adminDecision === 'Approved' ? '#15803d' : '#475569',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      fontSize: '0.9rem'
+                      color: adminDecision === 'Approved' ? '#15803d' : '#475569'
                     }}
                   >
                     ✅ Approve Request
                   </button>
                   <button
                     type="button"
+                    className="ecomate-req-choice-btn"
                     onClick={() => {
                       setAdminDecision('Rejected');
                       if (!customMessage || customMessage.includes('dispatched')) {
@@ -779,14 +796,9 @@ const RequestsManagement = () => {
                       }
                     }}
                     style={{
-                      padding: '0.75rem',
-                      borderRadius: '12px',
                       border: adminDecision === 'Rejected' ? '2px solid #dc2626' : '1px solid #cbd5e1',
                       backgroundColor: adminDecision === 'Rejected' ? '#fef2f2' : '#ffffff',
-                      color: adminDecision === 'Rejected' ? '#991b1b' : '#475569',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      fontSize: '0.9rem'
+                      color: adminDecision === 'Rejected' ? '#991b1b' : '#475569'
                     }}
                   >
                     ❌ Reject Request
