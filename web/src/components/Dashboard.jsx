@@ -566,7 +566,7 @@ const Dashboard = ({ role }) => {
               height: 42,
               borderRadius: '12px',
               backgroundColor: '#dcfce7',
-              color: '#15803d',
+              color: '#0c7658',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
