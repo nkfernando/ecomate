@@ -910,7 +910,7 @@ const UserManagement = () => {
                             borderRadius: '8px',
                             fontSize: '0.78rem',
                             fontWeight: 700,
-                            backgroundColor: '#f1f5f9',
+                            backgroundColor: '#f8ee5b',
                             color: '#334155',
                           }}>
                             🏷️ {user.collector_id || 'COL-001'}
