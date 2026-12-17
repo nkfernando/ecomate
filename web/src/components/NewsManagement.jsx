@@ -280,7 +280,7 @@ const NewsManagement = () => {
         flexDirection: 'column',
         gap: '1.35rem',
         fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif",
-        color: '#0f172a',
+        color: '#7cdf2b',
       }}
     >
       {/* Theme styles matching Admin Dashboard hero gradient, lime badges, green cards, and dark sync card */}
