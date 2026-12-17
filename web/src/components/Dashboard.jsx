@@ -718,7 +718,7 @@ const Dashboard = ({ role }) => {
                 type="button"
                 onClick={() => navigate('/schedules')}
                 style={{
-                  backgroundColor: '#008a0e',
+                  backgroundColor: '#7c8a00',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: '10px',
@@ -756,7 +756,14 @@ const Dashboard = ({ role }) => {
                     borderRadius: '999px',
                     fontSize: '0.75rem',
                     fontWeight: 700,
-                    backgroundColor: '#098f67',
+                    backgroundColor:
+                      sch.status === 'In Progress'
+                        ? '#0c495a' // Blue for In Progress
+                        : sch.status === 'Completed'
+                        ? '#027e30' // Dark green for Completed
+                        : sch.status === 'Cancelled'
+                        ? '#dc2626' // Red for Cancelled
+                        : '#96ac02', // Teal/green for Scheduled
                     color: '#ffffff'
                   }}>
                     {sch.status}
