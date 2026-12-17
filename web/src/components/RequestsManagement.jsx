@@ -254,6 +254,17 @@ const RequestsManagement = () => {
           border-radius: 18px;
           box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
         }
+        .ecomate-req-filter-pill {
+          padding: 0.44rem 0.95rem;
+          font-size: 0.82rem;
+          font-weight: 600;
+          border-radius: 999px;
+          cursor: pointer;
+          transition: all 0.16s ease;
+        }
+        .ecomate-req-filter-pill:hover {
+          border-color: #0d8a2a;
+        }
         .ecomate-req-item-card {
           background-color: #ffffff;
           border-radius: 14px;
@@ -471,17 +482,12 @@ const RequestsManagement = () => {
               <button
                 key={st}
                 type="button"
+                className="ecomate-req-filter-pill"
                 onClick={() => setFilterStatus(st)}
                 style={{
-                  padding: '0.44rem 0.95rem',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  borderRadius: '999px',
-                  cursor: 'pointer',
                   border: isActive ? '1px solid #0d8a2a' : '1px solid #cbd5e1',
                   backgroundColor: isActive ? '#0d8a2a' : '#ffffff',
-                  color: isActive ? '#ffffff' : '#334155',
-                  transition: 'all 0.16s ease'
+                  color: isActive ? '#ffffff' : '#334155'
                 }}
               >
                 {st === 'All' ? 'All Requests' : st}
@@ -504,6 +510,22 @@ const RequestsManagement = () => {
               </button>
             );
           })}
+          {(filterStatus !== 'All' || searchQuery.trim() !== '') && (
+            <span
+              className="ecomate-req-mono"
+              style={{
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                color: '#15803d',
+                backgroundColor: '#f0fdf4',
+                border: '1px solid #bbf7d0',
+                padding: '0.25rem 0.65rem',
+                borderRadius: '999px'
+              }}
+            >
+              Showing {filteredRequests.length} of {requests.length}
+            </span>
+          )}
         </div>
 
         <div style={{ position: 'relative', minWidth: '260px' }}>
