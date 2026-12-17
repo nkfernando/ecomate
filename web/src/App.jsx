@@ -271,7 +271,7 @@ const Login = ({ setRole }) => {
             transition: 'background-color 0.2s ease'
           }}
         >
-          {loading ? t('logging_in') : t('login_as_admin')}
+          {loading ? t('logging_in') : t('login')}
         </button>
       </form>
 
