@@ -149,10 +149,6 @@ const Login = ({ setRole }) => {
     }
   };
 
-  // Handle instant role-based login
-  const handleQuickLogin = (selectedRole) => {
-    setRole(selectedRole);
-  };
 
   return (
     <div className='ecomate-login-card'
@@ -279,28 +275,6 @@ const Login = ({ setRole }) => {
         </button>
       </form>
 
-      {/* Quick direct login buttons */}
-      <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid #e5e7eb', textAlign: 'center' }}>
-        <p style={{ fontSize: '0.8rem', color: '#6b7280', marginBottom: '0.75rem', fontWeight: 500 }}>
-          {t('quick_portal_access')}:
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
-          <button
-            type="button"
-            className="ecomate-quick-login-btn"
-            onClick={() => handleQuickLogin('Admin')}
-          >
-            {t('admin_access')}
-          </button>
-          <button
-            type="button"
-            className="ecomate-quick-login-btn"
-            onClick={() => handleQuickLogin('Supervisor')}
-          >
-            {t('supervisor')}
-          </button>
-        </div>
-      </div>
     </div>
   );
 };
@@ -469,22 +443,7 @@ function App() {
           margin: 0 auto;
           box-sizing: border-box;
         }
-        .ecomate-quick-login-btn {
-          padding: 0.55rem 0.75rem;
-          border-radius: 10px;
-          border: 1px solid #d1d5db;
-          background-color: #f9fafb;
-          color: #111827;
-          font-size: 0.82rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.18s ease;
-        }
-        .ecomate-quick-login-btn:hover {
-          border-color: #008a0e;
-          background-color: #f0fdf4;
-          color: #15803d;
-        }
+        
         @media (max-width: 900px) {
           .ecomate-app-shell {
             flex-direction: column;
