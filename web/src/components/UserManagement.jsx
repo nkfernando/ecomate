@@ -773,7 +773,7 @@ const UserManagement = () => {
 
         <div className="ecomate-users-card" style={{ padding: '1.2rem 1.3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <div style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>Registered Citizens</div>
+            <div style={{ fontSize: '0.82rem', color: '#1c8039', fontWeight: 600 }}>Registered Citizens</div>
             <div className="ecomate-users-mono" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', marginTop: '2px' }}>{citizenCount}</div>
           </div>
           <div style={{ width: 38, height: 38, borderRadius: '10px', backgroundColor: '#dcfce7', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>🏠</div>
