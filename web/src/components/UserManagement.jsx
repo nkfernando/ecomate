@@ -744,7 +744,7 @@ const UserManagement = () => {
               <span>Create Collector Account</span>
             </button>
 
-                        <ExportReportButton
+            <ExportReportButton
               data={filteredUsers}
               fileName="users_report"
               label="Export Report"
@@ -757,7 +757,7 @@ const UserManagement = () => {
                 { key: 'truck_id', label: 'Truck ID' }
               ]}
             />
-            
+
           </div>
         </div>
       </div>
