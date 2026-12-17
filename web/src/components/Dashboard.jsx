@@ -234,12 +234,12 @@ const Dashboard = ({ role }) => {
           transition: all 0.2s ease;
         }
         .ecomate-hero-btn-primary:hover {
-          background: #17cb4d;
+          background: #a3e635;
           transform: translateY(-1px);
         }
         .ecomate-hero-btn-dark {
-          background: rgba(245, 238, 40, 0.91);
-          color: #252222;
+          background: rgba(10, 22, 12, 0.55);
+          color: #ffffff;
           border: 1px solid rgba(255, 255, 255, 0.18);
           border-radius: 10px;
           padding: 0.65rem 1.1rem;
@@ -691,7 +691,7 @@ const Dashboard = ({ role }) => {
             <div style={{
               textAlign: 'center',
               padding: '3rem 1.5rem',
-              backgroundColor: '#fafafa',
+              backgroundColor: '#d2fdd3',
               borderRadius: '16px',
               border: '1px dashed #d1d5db'
             }}>
@@ -699,7 +699,7 @@ const Dashboard = ({ role }) => {
                 width: 52,
                 height: 52,
                 borderRadius: '50%',
-                backgroundColor: '#dcfce7',
+                backgroundColor: '#5bd185',
                 color: '#15803d',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -737,8 +737,8 @@ const Dashboard = ({ role }) => {
                 <div key={sch.id} style={{
                   padding: '0.9rem 1rem',
                   borderRadius: '12px',
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
+                  backgroundColor: '#cffad0',
+                  border: '1px solid #23ad08',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
