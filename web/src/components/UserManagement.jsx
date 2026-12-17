@@ -950,7 +950,7 @@ const UserManagement = () => {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                             <span className="ecomate-users-mono" style={{
                               fontWeight: 800,
-                              color: tasks.length > 0 ? '#0d8a2a' : '#64748b',
+                              color: tasks.length > 0 ? '#f2935c' : '#64748b',
                               fontSize: '0.84rem'
                             }}>
                               {tasks.length} routes
@@ -1011,12 +1011,12 @@ const UserManagement = () => {
                               backgroundColor: '#fef2f2',
                               fontSize: '0.8rem',
                               fontWeight: 700,
-                              color: '#dc2626',
+                              color: '#0fa83f',
                               cursor: 'pointer'
                             }}
                             title="Delete User"
                           >
-                            🗑️
+                            🗑️Delete
                           </button>
                         </div>
                       </td>
@@ -1038,7 +1038,7 @@ const UserManagement = () => {
               height: 24,
               borderRadius: '7px',
               backgroundColor: '#22c55e',
-              color: '#07190a',
+              color: '#e38334',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
