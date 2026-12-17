@@ -186,7 +186,7 @@ const ReportsManagement = () => {
         flexDirection: 'column',
         gap: '1.35rem',
         fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif",
-        color: '#0f172a'
+        color: '#607fc7'
       }}
     >
       {/* Theme styles matching Admin Dashboard hero gradient, lime badges, green cards, and dark sync card */}
@@ -239,7 +239,7 @@ const ReportsManagement = () => {
           box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
         }
         .ecomate-rep-stat-card {
-          background: #ffffff;
+          background: #faef593c;
           border: 1px solid #e2e8f0;
           border-radius: 16px;
           padding: 1.2rem 1.3rem;
@@ -460,7 +460,7 @@ const ReportsManagement = () => {
               borderRadius: '10px',
               border: '1px solid #cbd5e1',
               backgroundColor: '#ffffff',
-              color: '#0f172a',
+              color: '#3b71ee',
               fontSize: '0.83rem',
               outline: 'none'
             }}
@@ -491,7 +491,7 @@ const ReportsManagement = () => {
               margin: '0 auto 0.8rem',
               borderRadius: '14px',
               backgroundColor: '#dcfce7',
-              color: '#0d8a2a',
+              color: '#df5833',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -795,7 +795,7 @@ const ReportsManagement = () => {
                     border: '1px solid #cbd5e1',
                     resize: 'vertical',
                     fontSize: '0.88rem',
-                    color: '#0f172a',
+                    color: '#54f251',
                     outline: 'none'
                   }}
                 />

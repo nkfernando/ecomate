@@ -212,7 +212,7 @@ const Dashboard = ({ role }) => {
           border: 1px solid #e5e7eb;
           border-radius: 16px;
           transition: all 0.2s ease;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+          box-shadow: 0 1px 3px rgba(200, 26, 26, 0.02);
         }
         .ecomate-stat-card:hover {
           transform: translateY(-2px);
@@ -220,7 +220,7 @@ const Dashboard = ({ role }) => {
           border-color: #cbd5e1;
         }
         .ecomate-hero-btn-primary {
-          background: #84cc16;
+          background: #ed9b21;
           color: #0b190e;
           border: none;
           border-radius: 10px;
@@ -429,7 +429,7 @@ const Dashboard = ({ role }) => {
               fontSize: '0.75rem',
               fontWeight: 700
             }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#16a34a' }} />
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#ee1f1f' }} />
               Live
             </span>
           </div>
@@ -566,7 +566,7 @@ const Dashboard = ({ role }) => {
               height: 42,
               borderRadius: '12px',
               backgroundColor: '#dcfce7',
-              color: '#15803d',
+              color: '#0c7658',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -683,11 +683,15 @@ const Dashboard = ({ role }) => {
           </div>
 
           {/* Empty state vs upcoming schedules list */}
-          {upcomingSchedules.length === 0 ? (
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: '#6b7280', fontSize: '0.88rem' }}>
+              Loading schedules...
+            </div>
+          ) : upcomingSchedules.length === 0 ? (
             <div style={{
               textAlign: 'center',
               padding: '3rem 1.5rem',
-              backgroundColor: '#fafafa',
+              backgroundColor: '#d2fdd3',
               borderRadius: '16px',
               border: '1px dashed #d1d5db'
             }}>
@@ -695,7 +699,7 @@ const Dashboard = ({ role }) => {
                 width: 52,
                 height: 52,
                 borderRadius: '50%',
-                backgroundColor: '#dcfce7',
+                backgroundColor: '#5bd185',
                 color: '#15803d',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -733,11 +737,13 @@ const Dashboard = ({ role }) => {
                 <div key={sch.id} style={{
                   padding: '0.9rem 1rem',
                   borderRadius: '12px',
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
+                  backgroundColor: '#cffad0',
+                  border: '1px solid #23ad08',
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'center'
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  flexWrap: 'wrap'
                 }}>
                   <div>
                     <div style={{ fontWeight: 700, color: '#0f172a' }}>{sch.division}</div>
@@ -750,8 +756,8 @@ const Dashboard = ({ role }) => {
                     borderRadius: '999px',
                     fontSize: '0.75rem',
                     fontWeight: 700,
-                    backgroundColor: '#dcfce7',
-                    color: '#15803d'
+                    backgroundColor: '#098f67',
+                    color: '#ffffff'
                   }}>
                     {sch.status}
                   </span>
@@ -785,77 +791,84 @@ const Dashboard = ({ role }) => {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-              <button type="button" className="ecomate-quick-row" onClick={() => navigate('/requests')}>
+              <button
+                type="button"
+                className="ecomate-quick-row"
+                style={
+                  pendingRequestCount > 0
+                    ? {
+                        backgroundColor: '#fffbeb',
+                        borderColor: '#f59e0b',
+                      }
+                    : undefined
+                }
+                onClick={() => navigate('/requests')}
+              >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ color: '#111827', display: 'flex' }}>{Icons.truck(17)}</span>
-                  <span>Review Citizen Truck Requests {pendingRequestCount > 0 && `(${pendingRequestCount} new)`}</span>
+                  <span style={{ color: pendingRequestCount > 0 ? '#b45309' : '#111827', display: 'flex' }}>
+                    {Icons.truck(17)}
+                  </span>
+                  <span>
+                    Review Citizen Truck Requests {pendingRequestCount > 0 && `(${pendingRequestCount} new)`}
+                  </span>
                 </span>
-                <span style={{ color: '#9ca3af' }}>›</span>
+                {pendingRequestCount > 0 && (
+                  <span
+                    style={{
+                      backgroundColor: '#fef3c7',
+                      color: '#b45309',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      padding: '0.2rem 0.55rem',
+                      borderRadius: '999px',
+                    }}
+                  >
+                    Pending
+                  </span>
+                )}
               </button>
 
               <button type="button" className="ecomate-quick-row" onClick={() => navigate('/reports')}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ color: '#b45309', display: 'flex' }}>{Icons.alert(17)}</span>
-                  <span>Investigate Waste Reports {pendingReportCount > 0 && `(${pendingReportCount} pending)`}</span>
+                  <span style={{ color: '#111827', display: 'flex' }}>{Icons.alert(17)}</span>
+                  <span>Investigate Waste Reports {pendingReportCount > 0 && `(${pendingReportCount} new)`}</span>
                 </span>
-                <span style={{ color: '#9ca3af' }}>›</span>
               </button>
 
-              <button type="button" className="ecomate-quick-row" onClick={() => navigate('/news')}>
+              <button type="button" className="ecomate-quick-row" onClick={() => navigate('/routes')}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ color: '#15803d', display: 'flex' }}>{Icons.megaphone(17)}</span>
-                  <span>Publish Municipal Notice</span>
+                  <span style={{ color: '#111827', display: 'flex' }}>{Icons.map(17)}</span>
+                  <span>View Live Collection Routes</span>
                 </span>
-                <span style={{ color: '#9ca3af' }}>›</span>
               </button>
+
+              {role === 'Admin' && (
+                <button type="button" className="ecomate-quick-row" onClick={() => navigate('/users')}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ color: '#111827', display: 'flex' }}>{Icons.users(17)}</span>
+                    <span>Manage System Users</span>
+                  </span>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Right-bottom community recycling & cleanup illustration card */}
-          <div
-            className="ecomate-stat-card"
-            style={{
-              padding: '1.1rem 1.25rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '0.9rem',
-              background: 'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)'
-            }}
-          >
-            <div style={{ flex: 1, minWidth: '125px' }}>
-              <span style={{
-                display: 'inline-block',
-                padding: '0.2rem 0.65rem',
-                borderRadius: '999px',
-                backgroundColor: '#dcfce7',
-                color: '#15803d',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                marginBottom: '0.45rem'
-              }}>
-                Community Action
-              </span>
-              <h4 className="ecomate-heading-font" style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: '#0f172a' }}>
-                Clean & Green Gampaha
-              </h4>
-              <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#475569', lineHeight: 1.45 }}>
-                Supporting citizen recycling and municipal cleanup drives.
-              </p>
-            </div>
-
+          {/* Community cleanup illustration card */}
+          <div className="ecomate-stat-card" style={{ padding: '1.25rem', textAlign: 'center' }}>
             <img
               src={CLEANUP_ILLUSTRATION_SRC}
-              alt="Citizens collecting and recycling waste together"
+              alt="Community cleanup"
               style={{
-                width: '150px',
-                height: '125px',
+                width: '100%',
+                maxHeight: '190px',
                 objectFit: 'contain',
-                flexShrink: 0,
-                borderRadius: '10px'
+                borderRadius: '12px',
+                display: 'block',
+                margin: '0 auto'
               }}
             />
           </div>
+
         </div>
       </div>
     </div>

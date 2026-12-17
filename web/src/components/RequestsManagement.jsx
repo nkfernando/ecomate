@@ -254,6 +254,33 @@ const RequestsManagement = () => {
           border-radius: 18px;
           box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
         }
+        .ecomate-req-item-card {
+          background-color: #ffffff;
+          border-radius: 14px;
+          padding: 1.25rem;
+          border: 1px solid #e2e8f0;
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+          display: flex;
+          flex-direction: column;
+          gap: 0.85rem;
+          transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .ecomate-req-item-card:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+          border-color: #cbd5e1;
+        }
+        .ecomate-req-choice-btn {
+          padding: 0.75rem;
+          border-radius: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          font-size: 0.9rem;
+          transition: all 0.16s ease;
+        }
+        .ecomate-req-choice-btn:hover {
+          transform: translateY(-1px);
+        }
         .ecomate-req-stat-card {
           background: #ffffff;
           border: 1px solid #e2e8f0;
@@ -302,6 +329,24 @@ const RequestsManagement = () => {
           background: #f0fdf4;
           border-color: #16a34a;
           color: #15803d;
+        }
+        .ecomate-req-search-input {
+          width: 100%;
+          box-sizing: border-box;
+          height: 38px;
+          padding-left: 2.1rem;
+          padding-right: 2rem;
+          border-radius: 10px;
+          border: 1px solid #cbd5e1;
+          background-color: #ffffff;
+          color: #0f172a;
+          font-size: 0.83rem;
+          outline: none;
+          transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .ecomate-req-search-input:focus {
+          border-color: #0d8a2a;
+          box-shadow: 0 0 0 3px rgba(13, 138, 42, 0.14);
         }
         .ecomate-req-sync-box {
           background: #070b08;
@@ -464,24 +509,33 @@ const RequestsManagement = () => {
         <div style={{ position: 'relative', minWidth: '260px' }}>
           <input
             type="text"
+            className="ecomate-req-search-input"
             placeholder="Search title, citizen, address..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              height: '38px',
-              paddingLeft: '2.1rem',
-              paddingRight: '0.85rem',
-              borderRadius: '10px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#ffffff',
-              color: '#0f172a',
-              fontSize: '0.83rem',
-              outline: 'none'
-            }}
           />
           <span style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', opacity: 0.55, fontSize: '0.85rem' }}>🔍</span>
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              style={{
+                position: 'absolute',
+                right: '8px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                color: '#64748b',
+                cursor: 'pointer',
+                fontSize: '0.85rem',
+                padding: '2px 4px'
+              }}
+            >
+              ✕
+            </button>
+          )}
         </div>
       </div>
 
@@ -528,18 +582,13 @@ const RequestsManagement = () => {
           <div style={{ display: 'grid', gap: '1rem' }}>
             {filteredRequests.map(req => {
               const badge = getStatusBadge(req.status);
+              const isPending = (req.status || 'Pending').toLowerCase() === 'pending';
               return (
                 <div
                   key={req.id}
+                  className="ecomate-req-item-card"
                   style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '14px',
-                    padding: '1.25rem',
-                    border: '1px solid #e2e8f0',
-                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.85rem'
+                    borderLeft: isPending ? '4px solid #f59e0b' : '1px solid #e2e8f0'
                   }}
                 >
                   {/* Request header, date, status badge, and review button */}
@@ -598,7 +647,7 @@ const RequestsManagement = () => {
                       <span style={{ color: '#64748b' }}>Phone: </span>
                       <strong className="ecomate-req-mono" style={{ color: '#0d8a2a' }}>{req.contact_number}</strong>
                     </div>
-                    <div style={{ gridColumn: 'span 2' }}>
+                    <div style={{ gridColumn: '1 / -1' }}>
                       <span style={{ color: '#64748b' }}>Address: </span>
                       <strong>{req.address}</strong>
                     </div>
@@ -722,6 +771,7 @@ const RequestsManagement = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                   <button
                     type="button"
+                    className="ecomate-req-choice-btn"
                     onClick={() => {
                       setAdminDecision('Approved');
                       if (!customMessage || customMessage.includes('cannot')) {
@@ -729,20 +779,16 @@ const RequestsManagement = () => {
                       }
                     }}
                     style={{
-                      padding: '0.75rem',
-                      borderRadius: '12px',
                       border: adminDecision === 'Approved' ? '2px solid #0d8a2a' : '1px solid #cbd5e1',
                       backgroundColor: adminDecision === 'Approved' ? '#f0fdf4' : '#ffffff',
-                      color: adminDecision === 'Approved' ? '#15803d' : '#475569',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      fontSize: '0.9rem'
+                      color: adminDecision === 'Approved' ? '#15803d' : '#475569'
                     }}
                   >
                     ✅ Approve Request
                   </button>
                   <button
                     type="button"
+                    className="ecomate-req-choice-btn"
                     onClick={() => {
                       setAdminDecision('Rejected');
                       if (!customMessage || customMessage.includes('dispatched')) {
@@ -750,14 +796,9 @@ const RequestsManagement = () => {
                       }
                     }}
                     style={{
-                      padding: '0.75rem',
-                      borderRadius: '12px',
                       border: adminDecision === 'Rejected' ? '2px solid #dc2626' : '1px solid #cbd5e1',
                       backgroundColor: adminDecision === 'Rejected' ? '#fef2f2' : '#ffffff',
-                      color: adminDecision === 'Rejected' ? '#991b1b' : '#475569',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      fontSize: '0.9rem'
+                      color: adminDecision === 'Rejected' ? '#991b1b' : '#475569'
                     }}
                   >
                     ❌ Reject Request
@@ -771,27 +812,25 @@ const RequestsManagement = () => {
                   Custom Message to Citizen (sent in push notification):
                 </label>
                 <textarea
-                  rows={4}
+                  rows={3}
                   value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
-                  placeholder="Enter details, instructions, truck assignment, or reason for rejection..."
-                  required
+                  placeholder="Enter message for the citizen..."
                   style={{
                     width: '100%',
                     boxSizing: 'border-box',
                     padding: '0.75rem 0.9rem',
                     borderRadius: '12px',
                     border: '1px solid #cbd5e1',
-                    resize: 'vertical',
-                    fontSize: '0.88rem',
+                    fontSize: '0.86rem',
                     color: '#0f172a',
+                    resize: 'vertical',
                     outline: 'none'
                   }}
                 />
               </div>
 
-              {/* Modal cancel and submit actions */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
                 <button
                   type="button"
                   className="ecomate-req-outline-btn"
@@ -802,19 +841,10 @@ const RequestsManagement = () => {
                 </button>
                 <button
                   type="submit"
+                  className="ecomate-req-green-btn"
                   disabled={isSubmitting}
-                  style={{
-                    padding: '0.56rem 1.05rem',
-                    borderRadius: '10px',
-                    border: 'none',
-                    fontWeight: 700,
-                    fontSize: '0.84rem',
-                    color: '#ffffff',
-                    cursor: 'pointer',
-                    backgroundColor: adminDecision === 'Approved' ? '#0d8a2a' : '#dc2626'
-                  }}
                 >
-                  {isSubmitting ? 'Saving Decision...' : `Confirm & Send ${adminDecision}`}
+                  <span>{isSubmitting ? 'Saving...' : 'Save & Notify Citizen'}</span>
                 </button>
               </div>
             </form>
