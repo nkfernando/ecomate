@@ -220,7 +220,7 @@ const Dashboard = ({ role }) => {
           border-color: #cbd5e1;
         }
         .ecomate-hero-btn-primary {
-          background: #84cc16;
+          background: #ed9b21;
           color: #0b190e;
           border: none;
           border-radius: 10px;
