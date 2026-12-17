@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
+import ExportReportButton from './ExportReportButton';
 
 // Municipal council divisions in Gampaha
 const DIVISIONS = [
@@ -711,6 +712,9 @@ const Scheduling = () => {
               <span style={{ display: 'inline-block', transform: isSyncing ? 'rotate(360deg)' : 'none', transition: 'transform 0.5s ease' }}>🔄</span>
               <span>{isSyncing ? 'Syncing...' : 'Sync DB'}</span>
             </button>
+
+
+
           </div>
         </div>
       </div>

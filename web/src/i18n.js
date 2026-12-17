@@ -32,6 +32,8 @@ const resources = {
       "admin_access": "Admin Access",
       "supervisor": "Supervisor",
 
+      "export_report": "Export Report",
+
       // User Management
       "add_new_user": "+ Add New User",
       "name": "Name",
@@ -157,6 +159,8 @@ const resources = {
       "admin_access": "පරිපාලක ප්‍රවේශය",
       "supervisor": "අධීක්ෂක",
 
+      "export_report": "වාර්තාව බාගන්න",
+
       // User Management
       "add_new_user": "+ නව පරිශීලකයෙකු එක් කරන්න",
       "name": "නම",
@@ -281,6 +285,8 @@ const resources = {
       "quick_portal_access": "விரைவு அணுகல்",
       "admin_access": "நிர்வாகி அணுகல்",
       "supervisor": "மேற்பார்வையாளர்",
+
+      "export_report": "அறிக்கை பதிவிறக்கு",
 
       // User Management
       "add_new_user": "+ புதிய பயனரைச் சேர்க்கவும்",

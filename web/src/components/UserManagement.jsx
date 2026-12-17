@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, authAdminClient } from '../supabaseClient';
+import ExportReportButton from './ExportReportButton';
 
 // Municipal divisions in Gampaha
 const DIVISIONS = [
@@ -738,7 +739,8 @@ const UserManagement = () => {
                 setIsUserModalOpen(true);
               }}
             >
-              <span></span>
+
+              <span>➕</span>
               <span>Create Collector Account</span>
             </button>
           </div>
