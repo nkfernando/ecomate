@@ -234,12 +234,12 @@ const Dashboard = ({ role }) => {
           transition: all 0.2s ease;
         }
         .ecomate-hero-btn-primary:hover {
-          background: #a3e635;
+          background: #17cb4d;
           transform: translateY(-1px);
         }
         .ecomate-hero-btn-dark {
-          background: rgba(10, 22, 12, 0.55);
-          color: #ffffff;
+          background: rgba(245, 238, 40, 0.91);
+          color: #252222;
           border: 1px solid rgba(255, 255, 255, 0.18);
           border-radius: 10px;
           padding: 0.65rem 1.1rem;
