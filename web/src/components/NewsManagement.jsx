@@ -310,7 +310,7 @@ const NewsManagement = () => {
           box-shadow: 0 12px 28px rgba(6, 19, 9, 0.14);
         }
         .ecomate-news-lime-btn {
-          background: #9ef01a;
+          background: #f0d31a;
           color: #07190a;
           border: none;
           border-radius: 10px;
