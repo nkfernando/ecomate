@@ -793,8 +793,8 @@ const UserManagement = () => {
                 style={{
                   padding: '0.38rem 0.9rem',
                   borderRadius: '999px',
-                  border: active ? '1px solid #0d8a2a' : '1px solid #cbd5e1',
-                  backgroundColor: active ? '#0d8a2a' : '#ffffff',
+                  border: active ? '1px solid #54bb6c' : '1px solid #cbd5e1',
+                  backgroundColor: active ? '#25d554' : '#ffffff',
                   color: active ? '#ffffff' : '#334155',
                   fontSize: '0.8rem',
                   fontWeight: 700,
