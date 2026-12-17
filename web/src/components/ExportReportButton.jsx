@@ -27,18 +27,19 @@ const ExportReportButton = ({ data = [], columns = [], fileName = 'report', labe
       onClick={handleDownloadCSV}
       disabled={!data || data.length === 0}
       style={{
-        height: '38px',
-        padding: '0 0.95rem',
-        borderRadius: '10px',
-        border: '1px solid #d1d5db',
-        backgroundColor: '#ffffff',
-        color: '#0f172a',
-        fontWeight: 600,
-        fontSize: '0.84rem',
-        cursor: !data || data.length === 0 ? 'not-allowed' : 'pointer',
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '6px'
+        
+                height: '38px',
+                padding: '0 0.95rem',
+                borderRadius: '10px',
+                border: '1px solid #d1d5db',
+                backgroundColor: '#ffffff',
+                color: '#0f172a',
+                fontWeight: 600,
+                fontSize: '0.84rem',
+                cursor: !data || data.length === 0 ? 'not-allowed' : 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px'
       }}
     >
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

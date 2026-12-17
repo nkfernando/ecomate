@@ -712,7 +712,7 @@ const Scheduling = () => {
               <span style={{ display: 'inline-block', transform: isSyncing ? 'rotate(360deg)' : 'none', transition: 'transform 0.5s ease' }}>🔄</span>
               <span>{isSyncing ? 'Syncing...' : 'Sync DB'}</span>
             </button>
-
+            
             <ExportReportButton
               data={schedules}
               fileName="collection_schedules_report"
