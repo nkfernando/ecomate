@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
+import ExportReportButton from './ExportReportButton';
 
 // Municipal council divisions in Gampaha
 const DIVISIONS = [
@@ -711,6 +712,22 @@ const Scheduling = () => {
               <span style={{ display: 'inline-block', transform: isSyncing ? 'rotate(360deg)' : 'none', transition: 'transform 0.5s ease' }}>🔄</span>
               <span>{isSyncing ? 'Syncing...' : 'Sync DB'}</span>
             </button>
+            
+            <ExportReportButton
+              data={schedules}
+              fileName="collection_schedules_report"
+              label="Export Report"
+              columns={[
+                { key: 'date', label: 'Date' },
+                { key: 'division', label: 'Division' },
+                { key: 'time_slot', label: 'Time Slot' },
+                { key: 'waste_type', label: 'Waste Type' },
+                { key: 'truck', label: 'Truck' },
+                { key: 'collector', label: 'Collector' },
+                { key: 'status', label: 'Status' }
+              ]}
+            />
+
           </div>
         </div>
       </div>

@@ -739,6 +739,21 @@ const UserManagement = () => {
                 setIsUserModalOpen(true);
               }}
             >
+
+            <ExportReportButton
+              data={filteredUsers}
+              fileName="users_report"
+              label="Export Report"
+              columns={[
+                { key: 'name', label: 'Name' },
+                { key: 'email', label: 'Email' },
+                { key: 'role', label: 'Role' },
+                { key: 'phone', label: 'Phone' },
+                { key: 'collector_id', label: 'Collector ID' },
+                { key: 'truck_id', label: 'Truck ID' }
+              ]}
+            />
+
               <span>➕</span>
               <span>Create Collector Account</span>
             </button>
