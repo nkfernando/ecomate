@@ -699,7 +699,7 @@ const UserManagement = () => {
                 marginBottom: '0.65rem'
               }}
             >
-              <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#9ef01a', display: 'inline-block' }} />
+              <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#cd622d', display: 'inline-block' }} />
               <span>Gampaha Municipal Council • Personnel & Fleet</span>
             </div>
 
@@ -789,7 +789,7 @@ const UserManagement = () => {
 
         <div className="ecomate-users-card" style={{ padding: '1.2rem 1.3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <div style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600 }}>Registered Citizens</div>
+            <div style={{ fontSize: '0.82rem', color: '#1c8039', fontWeight: 600 }}>Registered Citizens</div>
             <div className="ecomate-users-mono" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', marginTop: '2px' }}>{citizenCount}</div>
           </div>
           <div style={{ width: 38, height: 38, borderRadius: '10px', backgroundColor: '#dcfce7', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>🏠</div>
@@ -809,8 +809,8 @@ const UserManagement = () => {
                 style={{
                   padding: '0.38rem 0.9rem',
                   borderRadius: '999px',
-                  border: active ? '1px solid #0d8a2a' : '1px solid #cbd5e1',
-                  backgroundColor: active ? '#0d8a2a' : '#ffffff',
+                  border: active ? '1px solid #54bb6c' : '1px solid #cbd5e1',
+                  backgroundColor: active ? '#25d554' : '#ffffff',
                   color: active ? '#ffffff' : '#334155',
                   fontSize: '0.8rem',
                   fontWeight: 700,
@@ -926,7 +926,7 @@ const UserManagement = () => {
                             borderRadius: '8px',
                             fontSize: '0.78rem',
                             fontWeight: 700,
-                            backgroundColor: '#f1f5f9',
+                            backgroundColor: '#f8ee5b',
                             color: '#334155',
                           }}>
                             🏷️ {user.collector_id || 'COL-001'}
@@ -966,7 +966,7 @@ const UserManagement = () => {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                             <span className="ecomate-users-mono" style={{
                               fontWeight: 800,
-                              color: tasks.length > 0 ? '#0d8a2a' : '#64748b',
+                              color: tasks.length > 0 ? '#f2935c' : '#64748b',
                               fontSize: '0.84rem'
                             }}>
                               {tasks.length} routes
@@ -1027,12 +1027,12 @@ const UserManagement = () => {
                               backgroundColor: '#fef2f2',
                               fontSize: '0.8rem',
                               fontWeight: 700,
-                              color: '#dc2626',
+                              color: '#eb2a0c',
                               cursor: 'pointer'
                             }}
                             title="Delete User"
                           >
-                            🗑️
+                            🗑️Delete
                           </button>
                         </div>
                       </td>
@@ -1054,7 +1054,7 @@ const UserManagement = () => {
               height: 24,
               borderRadius: '7px',
               backgroundColor: '#22c55e',
-              color: '#07190a',
+              color: '#e38334',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',

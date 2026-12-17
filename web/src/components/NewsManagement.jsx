@@ -280,7 +280,7 @@ const NewsManagement = () => {
         flexDirection: 'column',
         gap: '1.35rem',
         fontFamily: "'Poppins', 'Inter', 'Plus Jakarta Sans', sans-serif",
-        color: '#0f172a',
+        color: '#7cdf2b',
       }}
     >
       {/* Theme styles matching Admin Dashboard hero gradient, lime badges, green cards, and dark sync card */}
@@ -310,7 +310,7 @@ const NewsManagement = () => {
           box-shadow: 0 12px 28px rgba(6, 19, 9, 0.14);
         }
         .ecomate-news-lime-btn {
-          background: #9ef01a;
+          background: #f0d31a;
           color: #07190a;
           border: none;
           border-radius: 10px;
