@@ -528,6 +528,7 @@ const RequestsManagement = () => {
           <div style={{ display: 'grid', gap: '1rem' }}>
             {filteredRequests.map(req => {
               const badge = getStatusBadge(req.status);
+              const isPending = (req.status || 'Pending').toLowerCase() === 'pending';
               return (
                 <div
                   key={req.id}
@@ -536,6 +537,7 @@ const RequestsManagement = () => {
                     borderRadius: '14px',
                     padding: '1.25rem',
                     border: '1px solid #e2e8f0',
+                    borderLeft: isPending ? '4px solid #f59e0b' : '1px solid #e2e8f0',
                     boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -598,7 +600,7 @@ const RequestsManagement = () => {
                       <span style={{ color: '#64748b' }}>Phone: </span>
                       <strong className="ecomate-req-mono" style={{ color: '#0d8a2a' }}>{req.contact_number}</strong>
                     </div>
-                    <div style={{ gridColumn: 'span 2' }}>
+                    <div style={{ gridColumn: '1 / -1' }}>
                       <span style={{ color: '#64748b' }}>Address: </span>
                       <strong>{req.address}</strong>
                     </div>
@@ -771,27 +773,25 @@ const RequestsManagement = () => {
                   Custom Message to Citizen (sent in push notification):
                 </label>
                 <textarea
-                  rows={4}
+                  rows={3}
                   value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
-                  placeholder="Enter details, instructions, truck assignment, or reason for rejection..."
-                  required
+                  placeholder="Enter message for the citizen..."
                   style={{
                     width: '100%',
                     boxSizing: 'border-box',
                     padding: '0.75rem 0.9rem',
                     borderRadius: '12px',
                     border: '1px solid #cbd5e1',
-                    resize: 'vertical',
-                    fontSize: '0.88rem',
+                    fontSize: '0.86rem',
                     color: '#0f172a',
+                    resize: 'vertical',
                     outline: 'none'
                   }}
                 />
               </div>
 
-              {/* Modal cancel and submit actions */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
                 <button
                   type="button"
                   className="ecomate-req-outline-btn"
@@ -802,19 +802,10 @@ const RequestsManagement = () => {
                 </button>
                 <button
                   type="submit"
+                  className="ecomate-req-green-btn"
                   disabled={isSubmitting}
-                  style={{
-                    padding: '0.56rem 1.05rem',
-                    borderRadius: '10px',
-                    border: 'none',
-                    fontWeight: 700,
-                    fontSize: '0.84rem',
-                    color: '#ffffff',
-                    cursor: 'pointer',
-                    backgroundColor: adminDecision === 'Approved' ? '#0d8a2a' : '#dc2626'
-                  }}
                 >
-                  {isSubmitting ? 'Saving Decision...' : `Confirm & Send ${adminDecision}`}
+                  <span>{isSubmitting ? 'Saving...' : 'Save & Notify Citizen'}</span>
                 </button>
               </div>
             </form>
