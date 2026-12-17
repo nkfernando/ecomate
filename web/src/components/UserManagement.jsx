@@ -738,7 +738,7 @@ const UserManagement = () => {
                 setIsUserModalOpen(true);
               }}
             >
-              <span>➕</span>
+              <span></span>
               <span>Create Collector Account</span>
             </button>
           </div>
