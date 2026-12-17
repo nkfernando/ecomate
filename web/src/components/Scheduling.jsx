@@ -752,7 +752,7 @@ const Scheduling = () => {
             <ExportReportButton
               data={schedules}
               fileName="collection_schedules_report"
-              label="Export Report"
+              label={t('export_report')}
               columns={[
                 { key: 'date', label: 'Date' },
                 { key: 'division', label: 'Division' },

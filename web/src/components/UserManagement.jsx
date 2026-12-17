@@ -747,7 +747,7 @@ const UserManagement = () => {
             <ExportReportButton
               data={filteredUsers}
               fileName="users_report"
-              label="Export Report"
+              label={t('export_report')}
               columns={[
                 { key: 'name', label: 'Name' },
                 { key: 'email', label: 'Email' },
