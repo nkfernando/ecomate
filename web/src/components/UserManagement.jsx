@@ -698,7 +698,7 @@ const UserManagement = () => {
                 marginBottom: '0.65rem'
               }}
             >
-              <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#9ef01a', display: 'inline-block' }} />
+              <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#cd622d', display: 'inline-block' }} />
               <span>Gampaha Municipal Council • Personnel & Fleet</span>
             </div>
 
@@ -1011,7 +1011,7 @@ const UserManagement = () => {
                               backgroundColor: '#fef2f2',
                               fontSize: '0.8rem',
                               fontWeight: 700,
-                              color: '#0fa83f',
+                              color: '#eb2a0c',
                               cursor: 'pointer'
                             }}
                             title="Delete User"
