@@ -1011,7 +1011,7 @@ const UserManagement = () => {
                               backgroundColor: '#fef2f2',
                               fontSize: '0.8rem',
                               fontWeight: 700,
-                              color: '#0fa83f',
+                              color: '#eb2a0c',
                               cursor: 'pointer'
                             }}
                             title="Delete User"
